@@ -91,11 +91,11 @@ const TOPIC_CATALOG = [
     id: 'differentiation',
     title: 'Diferenciación Numérica (2, 3 y 5 puntos)',
     category: 'Previo Final',
-    subtitle: 'Progresiva, Regresiva, Fórmula de 3 puntos y 5 puntos',
+    subtitle: 'Derivadas · Progresiva, Regresiva, 3 puntos y 5 puntos',
     icon: Activity,
     tileClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
     target: { type: 'previo-final', method: 'differentiation' },
-    keywords: 'diferenciacion numerica derivada progresiva regresiva 2 puntos 3 puntos 5 puntos diferencias finitas h previo final',
+    keywords: 'diferenciacion numerica derivada derivacion progresiva regresiva 2 puntos 3 puntos 5 puntos diferencias finitas h previo final',
   },
   {
     id: 'trapezoidal',
@@ -159,13 +159,63 @@ const TOPIC_CATALOG = [
   },
 ];
 
-/** Normaliza texto removiendo tildes y pasando a minúsculas para búsqueda tolerante. */
+/**
+ * Normaliza texto removiendo tildes, convirtiendo guiones/signos en espacios y
+ * pasando a minúsculas para que búsquedas como "punto-fijo" o "3×3" siempre coincidan.
+ */
 function normalizeText(value) {
   return String(value ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/×/g, 'x')
+    .replace(/[-_.,():·'"`]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Verifica si algún término comienza en frontera de palabra dentro del texto normalizado. */
+function matchesWordStart(text, term) {
+  return text.startsWith(term) || text.includes(` ${term}`);
+}
+
+/**
+ * Calcula un puntaje de relevancia para ordenar resultados:
+ * prioriza coincidencias en título, luego subtítulo, categoría y finalmente palabras clave.
+ */
+function scoreTopic(item, normalizedQuery, terms) {
+  const title = normalizeText(item.title);
+  const subtitle = normalizeText(item.subtitle);
+  const category = normalizeText(item.category);
+  const keywords = normalizeText(item.keywords);
+  const haystack = `${title} ${category} ${subtitle} ${keywords}`;
+
+  if (!terms.every((term) => haystack.includes(term))) return -1;
+
+  let score = 0;
+
+  if (title === normalizedQuery) score += 200;
+  else if (title.startsWith(normalizedQuery)) score += 130;
+  else if (title.includes(normalizedQuery)) score += 85 - title.indexOf(normalizedQuery) * 0.2;
+
+  if (subtitle.includes(normalizedQuery)) score += 45;
+  if (category.includes(normalizedQuery)) score += 25;
+
+  for (const term of terms) {
+    if (matchesWordStart(title, term)) score += 35;
+    else if (title.includes(term)) score += 20;
+
+    if (matchesWordStart(subtitle, term)) score += 16;
+    else if (subtitle.includes(term)) score += 8;
+
+    if (matchesWordStart(category, term)) score += 12;
+    else if (category.includes(term)) score += 6;
+
+    if (matchesWordStart(keywords, term)) score += 6;
+    else if (keywords.includes(term)) score += 2;
+  }
+
+  return score;
 }
 
 function loadRecentIds() {
@@ -248,7 +298,7 @@ export default function TopicSearch({ onSelectTopic }) {
       .filter(Boolean);
   }, [recentIds, normalizedQuery]);
 
-  /** Lista filtrada de temas cuando hay texto, o catálogo completo (sin repetir recientes) cuando está vacío. */
+  /** Lista filtrada y ordenada por relevancia cuando hay texto, o catálogo completo cuando está vacío. */
   const mainTopics = useMemo(() => {
     if (!normalizedQuery) {
       const recentSet = new Set(recentTopics.map((item) => item.id));
@@ -256,10 +306,14 @@ export default function TopicSearch({ onSelectTopic }) {
     }
 
     const terms = normalizedQuery.split(/\s+/).filter(Boolean);
-    return TOPIC_CATALOG.filter((item) => {
-      const haystack = normalizeText(`${item.title} ${item.category} ${item.subtitle} ${item.keywords}`);
-      return terms.every((term) => haystack.includes(term));
-    });
+    return TOPIC_CATALOG.map((item, index) => ({
+      item,
+      index,
+      score: scoreTopic(item, normalizedQuery, terms),
+    }))
+      .filter((entry) => entry.score >= 0)
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .map((entry) => entry.item);
   }, [normalizedQuery, recentTopics]);
 
   /** Lista plana combinada para navegación con flechas ↑ / ↓ y Enter. */
