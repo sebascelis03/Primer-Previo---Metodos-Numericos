@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dna, RefreshCw, Zap } from 'lucide-react';
+import { RefreshCw, Sparkles, TrendingUp } from 'lucide-react';
 import SequentialIterativeCalculator from './SequentialIterativeCalculator.jsx';
 import NewtonRaphsonCalculator from './NewtonRaphsonCalculator.jsx';
 import BairstowCalculator from './BairstowCalculator.jsx';
@@ -17,14 +17,14 @@ const METHODS = [
     id: 'newton-raphson',
     label: 'Newton-Raphson',
     caption: 'Tangentes sucesivas',
-    icon: Zap,
+    icon: TrendingUp,
     Calculator: NewtonRaphsonCalculator,
   },
   {
     id: 'bairstow',
     label: 'Método de Bairstow',
     caption: 'Raíces reales y complejas',
-    icon: Dna,
+    icon: Sparkles,
     Calculator: BairstowCalculator,
   },
 ];

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Activity,
   AreaChart,
@@ -127,13 +128,13 @@ const TOPIC_CATALOG = [
     keywords: 'romberg extrapolacion richardson tabla triangular integral integracion numerica previo final',
   },
   {
-    id: 'gaussian-quadrature',
+    id: 'gauss',
     title: 'Cuadratura Gaussiana',
     category: 'Previo Final',
     subtitle: 'Integración Numérica · Gauss-Legendre (2 a 5 puntos)',
     icon: Crosshair,
     tileClass: 'bg-teal-500/20 text-teal-300 border-teal-400/30',
-    target: { type: 'previo-final', method: 'gaussian-quadrature' },
+    target: { type: 'previo-final', method: 'gauss' },
     keywords: 'cuadratura gaussiana gauss legendre nodos pesos 2 3 4 5 puntos integral integracion numerica previo final',
   },
   {
@@ -217,7 +218,7 @@ export default function TopicSearch({ onSelectTopic }) {
     return () => document.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  /** Enfoca el input al abrir y reinicia el texto y la selección. */
+  /** Enfoca el input al abrir, bloquea el scroll del fondo y reinicia la selección. */
   useEffect(() => {
     if (!isOpen) {
       setQuery('');
@@ -225,10 +226,16 @@ export default function TopicSearch({ onSelectTopic }) {
       return;
     }
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const frame = requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [isOpen]);
 
   const normalizedQuery = normalizeText(query);
@@ -362,10 +369,10 @@ export default function TopicSearch({ onSelectTopic }) {
         aria-expanded={isOpen}
         aria-label="Buscar tema o método numérico (Ctrl + K)"
         title="Buscar tema o método numérico (Ctrl + K)"
-        className="group flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 text-slate-300 transition hover:border-white/25 hover:bg-white/[0.08] hover:text-slate-100 active:scale-[0.98]"
+        className="group flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.04] px-3 text-slate-300 transition hover:border-white/25 hover:bg-white/[0.08] hover:text-slate-100 active:scale-[0.98]"
       >
         <Search className="size-4 shrink-0 text-slate-400 transition group-hover:text-slate-200" aria-hidden="true" />
-        <span className="hidden text-xs font-medium text-slate-400 group-hover:text-slate-200 sm:inline">
+        <span className="hidden text-xs font-medium text-slate-400 group-hover:text-slate-200 sm:inline lg:hidden xl:inline">
           Buscar tema...
         </span>
         <span className="hidden items-center gap-0.5 xl:inline-flex" aria-hidden="true">
@@ -378,17 +385,18 @@ export default function TopicSearch({ onSelectTopic }) {
         </span>
       </button>
 
-      {/* Panel flotante estilo Spotify */}
-      {isOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Buscador de temas y métodos numéricos"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsOpen(false);
-          }}
-          className="animate-fade fixed inset-0 z-50 flex items-start justify-center bg-slate-950/65 px-4 pt-14 backdrop-blur-sm sm:pt-20"
-        >
+      {/* Panel flotante estilo Spotify montado en document.body para evitar cortes de z-index */}
+      {isOpen
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Buscador de temas y métodos numéricos"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) setIsOpen(false);
+              }}
+              className="animate-fade fixed inset-0 z-50 flex items-start justify-center bg-slate-950/65 px-4 pt-14 backdrop-blur-sm sm:pt-20"
+            >
           <div className="w-full max-w-lg">
             {/* Barra de entrada redondeada con borde destacado */}
             <div className="flex items-center gap-3 rounded-full border-2 border-slate-200/80 bg-slate-900 px-4 py-2.5 shadow-2xl shadow-slate-950/80 transition focus-within:border-cyan-400">
@@ -512,8 +520,10 @@ export default function TopicSearch({ onSelectTopic }) {
               </div>
             </div>
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body
+          )
+        : null}
     </>
   );
 }

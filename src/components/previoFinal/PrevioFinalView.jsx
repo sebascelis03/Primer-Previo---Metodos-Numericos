@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AreaChart, Compass, Layers, Sigma, Sparkles, Spline } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Activity, AreaChart, Crosshair, Layers, Sigma } from 'lucide-react';
 import DifferentiationCalculator from './DifferentiationCalculator.jsx';
 import TrapezoidalCalculator from './TrapezoidalCalculator.jsx';
 import SimpsonCalculator from './SimpsonCalculator.jsx';
@@ -21,7 +21,7 @@ const INTEGRATION_METHODS = [
     id: 'simpson',
     label: 'Método de Simpson',
     caption: 'Reglas 1/3 y 3/8',
-    icon: Spline,
+    icon: Sigma,
     Calculator: SimpsonCalculator,
   },
   {
@@ -35,7 +35,7 @@ const INTEGRATION_METHODS = [
     id: 'gauss',
     label: 'Cuadratura Gaussiana',
     caption: 'Gauss-Legendre 2 a 5 pts',
-    icon: Sparkles,
+    icon: Crosshair,
     Calculator: GaussianQuadratureCalculator,
   },
 ];
@@ -50,6 +50,14 @@ export default function PrevioFinalView({ activeMethod: controlledMethod, onMeth
   const [lastIntegrationMethod, setLastIntegrationMethod] = useState('trapezoidal');
 
   const activeMethod = controlledMethod ?? internalMethod;
+
+  /** Mantiene sincronizado el último sub-método de integración incluso si cambia desde el buscador o los manuales. */
+  useEffect(() => {
+    if (INTEGRATION_METHODS.some((m) => m.id === activeMethod)) {
+      setLastIntegrationMethod(activeMethod);
+    }
+  }, [activeMethod]);
+
   const setActiveMethod = (nextId) => {
     if (nextId !== 'differentiation') setLastIntegrationMethod(nextId);
     if (onMethodChange) onMethodChange(nextId);
@@ -79,7 +87,7 @@ export default function PrevioFinalView({ activeMethod: controlledMethod, onMeth
               : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
           }`}
         >
-          <Compass className="size-5 shrink-0" aria-hidden="true" />
+          <Activity className="size-5 shrink-0" aria-hidden="true" />
           <span className="min-w-0">
             <span className="block truncate text-sm font-bold">1. Diferenciación Numérica</span>
             <span className={`block truncate text-xs ${isDifferentiation ? 'text-white/85' : 'text-slate-500'}`}>

@@ -100,6 +100,7 @@ export default function App() {
   /** Navega directamente al tema, método o manual seleccionado desde el buscador rápido. */
   const handleSelectTopic = (target) => {
     setIsTourOpen(false);
+    setIsTeamMenuOpen(false);
     if (target.type === 'previo-1') {
       setActivePrevio('previo-1');
       if (target.mode) setPrevio1Mode(target.mode);
