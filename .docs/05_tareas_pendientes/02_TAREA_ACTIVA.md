@@ -1,4 +1,4 @@
 # Tarea Activa
 
-- **Recién completado:** `PLAN_13_AUDITORIA_Y_UX_PREVIO_FINAL.md` — Navegación en 2 niveles (Diferenciación | Integración), blindaje de dominio en diferenciación, tabla de nodos, chips rápidos, integrales definidas 2D y errores relativos estimados.
-- **Próximo paso:** En espera de validación del usuario.
+- **Recién completado:** `PLAN_14_SINCRONIZACION_MANUALES.md` — Manual de Usuario y Manual Técnico 100 % sincronizados con Previo 1, Previo 2, Previo Final y notación 2D.
+- **Próximo paso:** En espera de nuevas instrucciones del usuario.

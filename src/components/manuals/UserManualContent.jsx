@@ -77,11 +77,12 @@ export default function UserManualContent({ onLaunchCalculator }) {
 
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-            <p className="text-xs font-bold text-indigo-300">Selector Central (Previo 1 / Previo 2)</p>
+            <p className="text-xs font-bold text-indigo-300">Selector Central (Previo 1 · Previo 2 · Previo Final)</p>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
               Ubicado en el centro del encabezado superior. Permite alternar con un clic entre{' '}
-              <strong className="text-slate-200">Previo 1</strong> (Sistemas de ecuaciones lineales 3×3) y{' '}
-              <strong className="text-slate-200">Previo 2</strong> (Ecuaciones no lineales y raíces de polinomios).
+              <strong className="text-slate-200">Previo 1</strong> (Sistemas lineales 3×3),{' '}
+              <strong className="text-slate-200">Previo 2</strong> (Ecuaciones no lineales y polinomios) y{' '}
+              <strong className="text-slate-200">Previo Final</strong> (Diferenciación e Integración Numérica).
             </p>
           </div>
 
@@ -520,9 +521,10 @@ export default function UserManualContent({ onLaunchCalculator }) {
         </div>
 
         <p className="text-sm leading-relaxed text-slate-300">
-          El módulo <strong className="text-white">Previo Final</strong> agrupa 5 calculadoras especializadas para
-          aproximar derivadas <span className="font-mono">f′(x₀)</span> e integrales definidas{' '}
-          <span className="font-mono">∫ f(x) dx</span> con desarrollo completo en fracciones 2D:
+          El módulo <strong className="text-white">Previo Final</strong> está organizado jerárquicamente en{' '}
+          <strong className="text-cyan-300">2 temas principales</strong> (Nivel 1: <em>Diferenciación Numérica</em> e{' '}
+          <em>Integración Numérica</em>), con chips rápidos de configuración (<span className="font-mono">h, n, K</span>),
+          integrales definidas en notación 2D (<span className="font-mono">∫ₐᵇ f(x) dx</span>) y error relativo estimado:
         </p>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -531,13 +533,15 @@ export default function UserManualContent({ onLaunchCalculator }) {
               A. Diferenciación Numérica (2, 3 y 5 Puntos)
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-              Ingresa <span className="font-mono">f(x)</span>, el punto <span className="font-mono">x₀</span> y el paso{' '}
-              <span className="font-mono">h</span>. Calcula y compara simultáneamente:
+              Elige el enfoque en el panel izquierdo (<strong className="text-white">Comparar todas</strong>,{' '}
+              <em>Progresiva/Regresiva</em>, <em>3 puntos</em> o <em>5 puntos</em>), ingresa{' '}
+              <span className="font-mono">f(x)</span>, <span className="font-mono">x₀</span> y el paso{' '}
+              <span className="font-mono">h</span> (con chips rápidos <span className="font-mono">0.2, 0.1, 0.05, 0.01</span>):
             </p>
             <ul className="mt-2 space-y-1 text-xs text-slate-400">
-              <li>• <strong className="text-slate-200">2 puntos O(h):</strong> Diferencia Progresiva y Regresiva.</li>
-              <li>• <strong className="text-slate-200">3 puntos O(h²):</strong> Centrada (punto medio) y en el Extremo (progresiva/regresiva).</li>
-              <li>• <strong className="text-slate-200">5 puntos O(h⁴):</strong> Centrada de alta precisión y en el Extremo.</li>
+              <li>• <strong className="text-slate-200">Tabla de Nodos Evaluados:</strong> Muestra los valores de <span className="font-mono">f(x₀ ± kh)</span> listos para copiar al cuaderno.</li>
+              <li>• <strong className="text-slate-200">2, 3 y 5 puntos:</strong> Progresiva y Regresiva <span className="font-mono">O(h)</span>, 3 puntos <span className="font-mono">O(h²)</span> y 5 puntos <span className="font-mono">O(h⁴)</span> con sustitución en fracción 2D al hacer clic.</li>
+              <li>• <strong className="text-slate-200">Protección de dominio:</strong> Si un nodo extremo cae fuera del dominio (como <span className="font-mono">ln(x)</span> en negativos), solo avisa en esa fórmula sin bloquear las demás.</li>
             </ul>
             {onLaunchCalculator ? (
               <button
@@ -605,7 +609,7 @@ export default function UserManualContent({ onLaunchCalculator }) {
             <MousePointerClick className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-[11px] font-semibold tracking-wider text-emerald-300 uppercase">Sección 6</p>
+            <p className="text-[11px] font-semibold tracking-wider text-emerald-300 uppercase">Sección 7</p>
             <h2 className="text-lg font-bold text-slate-100 sm:text-xl">
               Modo Aprendizaje: Cómo Ver el Desarrollo Paso a Paso de Cualquier Iteración
             </h2>
@@ -651,7 +655,7 @@ export default function UserManualContent({ onLaunchCalculator }) {
             <FlaskConical className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-[11px] font-semibold tracking-wider text-amber-300 uppercase">Sección 7</p>
+            <p className="text-[11px] font-semibold tracking-wider text-amber-300 uppercase">Sección 8</p>
             <h2 className="text-lg font-bold text-slate-100 sm:text-xl">
               Casos de Estudio Verificados y Guía de Solución de Errores
             </h2>
@@ -701,6 +705,22 @@ export default function UserManualContent({ onLaunchCalculator }) {
                 <td className="px-4 py-2.5 font-mono">r₀ = 0 , s₀ = 0</td>
                 <td className="px-4 py-2.5 font-mono text-emerald-300">
                   x₁ = 2.000000, x₂ = −1.000000, x₃,₄ = 1.250000 ± 0.866025 i
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-semibold text-indigo-300">Previo Final · Diferenciación (5 pts)</td>
+                <td className="px-4 py-2.5 font-mono">f(x) = ln(x) + x^2</td>
+                <td className="px-4 py-2.5 font-mono">x₀ = 2 , h = 0.1</td>
+                <td className="px-4 py-2.5 font-mono text-emerald-300">
+                  f′(2) ≈ 4.499997 (Valor exacto: 4.500000 · error 0.000067%)
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-semibold text-cyan-300">Previo Final · Integración Numérica</td>
+                <td className="px-4 py-2.5 font-mono">∫₀² (x^3 + 2x) dx</td>
+                <td className="px-4 py-2.5 font-mono">a = 0 , b = 2</td>
+                <td className="px-4 py-2.5 font-mono text-emerald-300">
+                  Trapecio (n=4): 8.250000 · Simpson 1/3, 3/8, Romberg y Gauss: 8.000000
                 </td>
               </tr>
             </tbody>

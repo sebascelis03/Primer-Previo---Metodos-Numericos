@@ -118,6 +118,7 @@ export default function TechnicalManualContent() {
 ├── index.css                      # Sistema visual y tipografía matemática 2D
 ├── components/
 │   ├── GuidedTourModal.jsx        # Motor de recorrido guiado contextual
+│   ├── MathFormula2D.jsx          # Bloques 2D (MathFrac, MathAbs, MathIntegral)
 │   ├── manuals/                   # Documentación integrada en la app
 │   │   ├── ManualsView.jsx
 │   │   ├── UserManualContent.jsx
@@ -129,22 +130,30 @@ export default function TechnicalManualContent() {
 │   │   ├── DuelCard.jsx
 │   │   ├── ResultsTable.jsx
 │   │   └── EmptyState.jsx
-│   └── previo2/                   # Módulo 2: No Lineales y Polinomios
-│       ├── Previo2View.jsx
-│       ├── SequentialIterativeCalculator.jsx
-│       ├── NewtonRaphsonCalculator.jsx
-│       ├── BairstowCalculator.jsx
-│       ├── FormControls.jsx       # Editor interactivo Photomath
-│       ├── MathPreview.jsx        # Renderizador AST -> Notación 2D
-│       ├── MathKeypad.jsx         # Teclado split (Plantillas + Numpad)
-│       ├── mathEditing.js         # Transformaciones puras de cursor
-│       ├── CalculatorLayout.jsx
-│       ├── ResultCards.jsx
-│       └── format.js
+│   ├── previo2/                   # Módulo 2: No Lineales y Polinomios
+│   │   ├── Previo2View.jsx
+│   │   ├── SequentialIterativeCalculator.jsx
+│   │   ├── NewtonRaphsonCalculator.jsx
+│   │   ├── BairstowCalculator.jsx
+│   │   ├── FormControls.jsx       # Editor interactivo Photomath
+│   │   ├── MathPreview.jsx        # Renderizador AST -> Notación 2D
+│   │   ├── MathKeypad.jsx         # Teclado split (Plantillas + Numpad)
+│   │   ├── mathEditing.js         # Transformaciones puras de cursor
+│   │   ├── CalculatorLayout.jsx
+│   │   ├── ResultCards.jsx
+│   │   └── format.js
+│   └── previoFinal/               # Módulo 3: Derivación e Integración Numérica
+│       ├── PrevioFinalView.jsx    # Navegación jerárquica en 2 niveles
+│       ├── DifferentiationCalculator.jsx
+│       ├── TrapezoidalCalculator.jsx
+│       ├── SimpsonCalculator.jsx
+│       ├── RombergCalculator.jsx
+│       └── GaussianQuadratureCalculator.jsx
 └── utils/                         # Motores matemáticos puros (0% React)
     ├── mathEvaluator.js           # Lexer, Parser recursivo y compilador AST
     ├── numericalMethods.js        # Jacobi, Gauss-Seidel, Pivoteo, Residual
-    └── nonlinearMethods.js        # Punto Fijo, Newton-Raphson y Bairstow`}
+    ├── nonlinearMethods.js        # Punto Fijo, Newton-Raphson y Bairstow
+    └── calculusMethods.js         # Diferenciación, Trapecio, Simpson, Romberg, Gauss`}
           </pre>
 
           <div className="flex flex-col justify-between gap-3">
@@ -423,8 +432,11 @@ cᵢ = bᵢ + r·cᵢ₊₁ + s·cᵢ₊₂`}
               1. Diferenciación Numérica (<span className="font-mono">solveNumericalDifferentiation</span>)
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              Pre-evalúa la malla uniforme <span className="font-mono">x₀ + k·h</span> para{' '}
-              <span className="font-mono">k ∈ [−4, 4]</span> y calcula 8 esquemas en diferencias finitas:
+              Pre-evalúa de forma tolerante al dominio (con <span className="font-mono">try/catch</span> individual por
+              nodo) la malla <span className="font-mono">x₀ + k·h</span> para{' '}
+              <span className="font-mono">k ∈ [−4, 4]</span> y calcula 8 esquemas en diferencias finitas; si un nodo
+              extremo sale del dominio, solo marca esa fórmula como <span className="font-mono">outOfDomain</span> sin
+              bloquear las restantes:
             </p>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-950/80 p-2.5 font-mono text-[11px] text-slate-200">
 {`// 2 puntos O(h)
@@ -478,7 +490,7 @@ Centrada  : (f(x₀-2h) - 8f(x₀-h) + 8f(x₀+h) - f(x₀+2h)) / (12h)`}
             <Gauge className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-[11px] font-semibold tracking-wider text-amber-300 uppercase">Sección 6</p>
+            <p className="text-[11px] font-semibold tracking-wider text-amber-300 uppercase">Sección 7</p>
             <h2 className="text-lg font-bold text-slate-100 sm:text-xl">
               Contratos de API, Umbrales Numéricos y Guardas de Punto Flotante
             </h2>
@@ -562,7 +574,7 @@ Centrada  : (f(x₀-2h) - 8f(x₀-h) + 8f(x₀+h) - f(x₀+2h)) / (12h)`}
             <Terminal className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-[11px] font-semibold tracking-wider text-indigo-300 uppercase">Sección 7</p>
+            <p className="text-[11px] font-semibold tracking-wider text-indigo-300 uppercase">Sección 8</p>
             <h2 className="text-lg font-bold text-slate-100 sm:text-xl">
               Complejidad Algorítmica (Big-O), Scripts NPM y Despliegue PWA
             </h2>
@@ -604,6 +616,26 @@ Centrada  : (f(x₀-2h) - 8f(x₀-h) + 8f(x₀+h) - f(x₀+2h)) / (12h)`}
                   <td className="px-3.5 py-2 font-semibold text-purple-300">Bairstow con Deflación (grado n)</td>
                   <td className="px-3.5 py-2 font-mono">O(n² · K)</td>
                   <td className="px-3.5 py-2 font-mono">O(n · K)</td>
+                </tr>
+                <tr>
+                  <td className="px-3.5 py-2 font-semibold text-indigo-300">Diferenciación (2, 3 y 5 pts)</td>
+                  <td className="px-3.5 py-2 font-mono">O(|AST|) (9 nodos)</td>
+                  <td className="px-3.5 py-2 font-mono">O(1)</td>
+                </tr>
+                <tr>
+                  <td className="px-3.5 py-2 font-semibold text-cyan-300">Trapecio / Simpson (n segmentos)</td>
+                  <td className="px-3.5 py-2 font-mono">O(n · |AST|)</td>
+                  <td className="px-3.5 py-2 font-mono">O(n) nodos</td>
+                </tr>
+                <tr>
+                  <td className="px-3.5 py-2 font-semibold text-purple-300">Romberg (K niveles)</td>
+                  <td className="px-3.5 py-2 font-mono">O(2^K · |AST|)</td>
+                  <td className="px-3.5 py-2 font-mono">O(K²) celdas</td>
+                </tr>
+                <tr>
+                  <td className="px-3.5 py-2 font-semibold text-emerald-300">Cuadratura Gaussiana (2 a 5 pts)</td>
+                  <td className="px-3.5 py-2 font-mono">O(p · |AST|), p ≤ 5</td>
+                  <td className="px-3.5 py-2 font-mono">O(p)</td>
                 </tr>
               </tbody>
             </table>
