@@ -7,8 +7,9 @@ export const TECHNICAL_MANUAL_SECTIONS = [
   { id: 'tm-parser', label: '3. Evaluador Matemático y AST' },
   { id: 'tm-lineales', label: '4. Motor Lineal 3×3 (Previo 1)' },
   { id: 'tm-nolineales', label: '5. Motor No Lineal y Bairstow' },
-  { id: 'tm-contratos', label: '6. Contratos API y Punto Flotante' },
-  { id: 'tm-complejidad', label: '7. Complejidad Big-O y Despliegue' },
+  { id: 'tm-calculo', label: '6. Motor de Derivación e Integración' },
+  { id: 'tm-contratos', label: '7. Contratos API y Punto Flotante' },
+  { id: 'tm-complejidad', label: '8. Complejidad Big-O y Despliegue' },
 ];
 
 /**
@@ -402,7 +403,75 @@ cᵢ = bᵢ + r·cᵢ₊₁ + s·cᵢ₊₂`}
         </div>
       </section>
 
-      {/* ---------------- 6. Contratos de API, Umbrales y Estabilidad Numérica ---------------- */}
+      {/* ---------------- 6. Motor de Diferenciación e Integración Numérica (Previo Final) ---------------- */}
+      <section id="tm-calculo" className="card p-6 sm:p-7">
+        <div className="mb-4 flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-cyan-500/25 bg-cyan-500/10 text-cyan-300">
+            <Sigma className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-[11px] font-semibold tracking-wider text-cyan-300 uppercase">Sección 6</p>
+            <h2 className="text-lg font-bold text-slate-100 sm:text-xl">
+              Motor de Diferenciación e Integración Numérica (<span className="font-mono">src/utils/calculusMethods.js</span>)
+            </h2>
+          </div>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-4">
+            <h3 className="text-sm font-bold text-indigo-300">
+              1. Diferenciación Numérica (<span className="font-mono">solveNumericalDifferentiation</span>)
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              Pre-evalúa la malla uniforme <span className="font-mono">x₀ + k·h</span> para{' '}
+              <span className="font-mono">k ∈ [−4, 4]</span> y calcula 8 esquemas en diferencias finitas:
+            </p>
+            <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-950/80 p-2.5 font-mono text-[11px] text-slate-200">
+{`// 2 puntos O(h)
+Progresiva: (f(x₀+h) - f(x₀)) / h
+Regresiva : (f(x₀) - f(x₀-h)) / h
+
+// 3 puntos O(h²)
+Centrada  : (f(x₀+h) - f(x₀-h)) / (2h)
+Extremo   : (-3f(x₀) + 4f(x₀+h) - f(x₀+2h)) / (2h)
+
+// 5 puntos O(h⁴)
+Centrada  : (f(x₀-2h) - 8f(x₀-h) + 8f(x₀+h) - f(x₀+2h)) / (12h)`}
+            </pre>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-4">
+            <h3 className="text-sm font-bold text-cyan-300">
+              2. Fórmulas de Newton-Cotes, Romberg y Gauss-Legendre
+            </h3>
+            <ul className="mt-2 space-y-2 text-xs leading-relaxed text-slate-300">
+              <li>
+                • <strong className="text-white">Trapecio y Simpson (1/3 y 3/8):</strong> Validan la paridad (
+                <span className="font-mono">n % 2 === 0</span>) o divisibilidad entre 3 (
+                <span className="font-mono">n % 3 === 0</span>) y acumulan la suma ponderada en una sola pasada{' '}
+                <span className="font-mono">O(n)</span>.
+              </li>
+              <li>
+                • <strong className="text-white">Romberg (<span className="font-mono">solveRomberg</span>):</strong>{' '}
+                Construye la columna base con trapecios de <span className="font-mono">n = 2^k</span> segmentos y llena el
+                triángulo inferior aplicando la recurrencia de Richardson:
+                <pre className="mt-1 rounded-lg bg-slate-950/80 p-2 font-mono text-[11px] text-purple-200">
+{`R[k][j] = ( 4^j · R[k][j-1] - R[k-1][j-1] ) / ( 4^j - 1 )`}
+                </pre>
+              </li>
+              <li>
+                • <strong className="text-white">Cuadratura Gaussiana (<span className="font-mono">solveGaussianQuadrature</span>):</strong>{' '}
+                Almacena en <span className="font-mono">GAUSS_LEGENDRE_TABLE</span> las raíces analíticas en doble precisión
+                de los polinomios de Legendre <span className="font-mono">Pₙ(t)</span> para <span className="font-mono">n = 2, 3, 4, 5</span>{' '}
+                y aplica la transformación afín <span className="font-mono">x(t) = ((b−a)/2)·t + (b+a)/2</span>, logrando
+                exactitud algebraica de grado <span className="font-mono">2n − 1</span>.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- 7. Contratos de API, Umbrales y Estabilidad Numérica ---------------- */}
       <section id="tm-contratos" className="card p-6 sm:p-7">
         <div className="mb-4 flex items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-300">

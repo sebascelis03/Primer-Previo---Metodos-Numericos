@@ -11,10 +11,6 @@ const STATUS_ICONS = {
 
 /**
  * Aviso en rojo para errores de validación o de sintaxis.
- *
- * @param {object} props
- * @param {string} props.title
- * @param {string} props.message
  */
 export function ErrorBanner({ title, message }) {
   return (
@@ -29,19 +25,19 @@ export function ErrorBanner({ title, message }) {
 }
 
 /**
- * Tarjeta destacada de convergencia: estado, raíz aproximada, comprobación
- * independiente y métricas de la corrida.
- *
- * @param {object} props
- * @param {'converged'|'max-iterations'|'diverged'|'zero-derivative'|'partial'} props.status
- * @param {string} props.title
- * @param {string} props.message
- * @param {string} [props.rootLabel] notación de la raíz, p. ej. 'x*'
- * @param {string} [props.rootValue] valor formateado de la raíz
- * @param {Array<{label:string, value:string, mono?:boolean}>} [props.metrics]
- * @param {string} [props.checkLabel] texto de la comprobación independiente
+ * Tarjeta destacada de convergencia: estado, raíz aproximada, ecuación
+ * evaluada en 2D (`equationNode`), comprobación independiente y métricas.
  */
-export function ConvergenceCard({ status, title, message, rootLabel, rootValue, metrics = [], checkLabel }) {
+export function ConvergenceCard({
+  status,
+  title,
+  message,
+  rootLabel,
+  rootValue,
+  metrics = [],
+  checkLabel,
+  equationNode,
+}) {
   const tone = STATUS_TONES[status] ?? STATUS_TONES['max-iterations'];
   const Icon = STATUS_ICONS[status] ?? TriangleAlert;
 
@@ -55,11 +51,19 @@ export function ConvergenceCard({ status, title, message, rootLabel, rootValue, 
         </span>
       </header>
 
+      {equationNode ? (
+        <div className="scrollbar-slim mb-3 flex items-center justify-center overflow-x-auto rounded-xl border border-white/10 bg-slate-950/45 px-4 py-2.5 text-slate-100">
+          {equationNode}
+        </div>
+      ) : null}
+
       {rootValue ? (
         <div className="mb-4 rounded-xl border border-white/10 bg-slate-950/30 px-4 py-3.5 text-center">
           <p className="font-mono text-xs tracking-wide text-slate-400">{rootLabel}</p>
           <p className={`mt-1 font-mono text-2xl font-black break-all tabular sm:text-3xl ${tone.value}`}>{rootValue}</p>
-          {checkLabel ? <p className="mt-2 font-mono text-xs break-words text-slate-400">{checkLabel}</p> : null}
+          {checkLabel ? (
+            <div className="mt-2 font-mono text-xs break-words text-slate-300">{checkLabel}</div>
+          ) : null}
         </div>
       ) : null}
 
@@ -82,14 +86,9 @@ export function ConvergenceCard({ status, title, message, rootLabel, rootValue, 
 }
 
 /**
- * Estado vacío pedagógico: recuerda el algoritmo y sus fórmulas mientras el
- * usuario no ha ejecutado ningún cálculo.
- *
- * @param {object} props
- * @param {string} props.title
- * @param {string} props.description
- * @param {Array<{name:string, formula:string, note:string, accent:string, border:string}>} props.formulas
- * @param {{title:string, formula:string, note:string}} [props.stopCriteria]
+ * Estado vacío pedagógico: recuerda el algoritmo y sus fórmulas en notación
+ * matemática 2D (`formulaNode` o `formula`) mientras el usuario no ha
+ * ejecutado ningún cálculo.
  */
 export function MethodEmptyState({ title, description, formulas, stopCriteria }) {
   return (
@@ -111,9 +110,11 @@ export function MethodEmptyState({ title, description, formulas, stopCriteria })
         {formulas.map((item) => (
           <div key={item.name} className={`rounded-xl border p-4 ${item.border}`}>
             <p className={`mb-2 text-sm font-bold ${item.accent}`}>{item.name}</p>
-            <p className="scrollbar-slim overflow-x-auto font-mono text-xs whitespace-nowrap text-slate-200 sm:text-sm">
-              {item.formula}
-            </p>
+            <div className="scrollbar-slim overflow-x-auto py-1 text-slate-100">
+              {item.formulaNode ?? (
+                <p className="font-mono text-xs whitespace-nowrap text-slate-200 sm:text-sm">{item.formula}</p>
+              )}
+            </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -121,10 +122,12 @@ export function MethodEmptyState({ title, description, formulas, stopCriteria })
 
       {stopCriteria ? (
         <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4">
-          <p className="mb-1 text-sm font-bold text-slate-100">{stopCriteria.title}</p>
-          <p className="scrollbar-slim overflow-x-auto font-mono text-xs whitespace-nowrap text-slate-200 sm:text-sm">
-            {stopCriteria.formula}
-          </p>
+          <p className="mb-1.5 text-sm font-bold text-slate-100">{stopCriteria.title}</p>
+          <div className="scrollbar-slim overflow-x-auto py-1 text-slate-100">
+            {stopCriteria.formulaNode ?? (
+              <p className="font-mono text-xs whitespace-nowrap text-slate-200 sm:text-sm">{stopCriteria.formula}</p>
+            )}
+          </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">{stopCriteria.note}</p>
         </div>
       ) : null}

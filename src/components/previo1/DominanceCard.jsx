@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, ArrowUpDown, BookOpen, CheckCircle2, ChevronDown, OctagonAlert } from 'lucide-react';
+import { MathEq, MathFrac } from '../MathFormula2D.jsx';
 
 /**
  * Paleta por estado del diagnóstico de dominancia diagonal.
@@ -37,8 +38,8 @@ const STYLES = {
 const SUB = ['₁', '₂', '₃'];
 
 /**
- * Construye la representación legible de cada ecuación original y su despeje
- * explícito para que el estudiante vea cómo se arma cada iteración.
+ * Construye los datos de cada ecuación despejada para renderizarla como una
+ * fracción 2D apilada.
  * @param {number[][]} A
  * @param {number[]} b
  */
@@ -50,17 +51,21 @@ function buildClearedFormulas(A, b) {
     const bi = b[i];
     const others = [0, 1, 2].filter((j) => j !== i);
 
-    const rhsTerms = others.map((j) => {
+    const terms = others.map((j) => {
       const coef = A[i][j];
-      const sign = coef >= 0 ? '−' : '+';
-      return `${sign} ${Math.abs(coef)}·x${SUB[j]}`;
+      return {
+        varLabel: `x${SUB[j]}`,
+        sign: coef >= 0 ? '−' : '+',
+        absCoef: Math.abs(coef),
+      };
     });
 
-    const numerator = `${bi} ${rhsTerms.join(' ')}`;
     return {
+      index: i + 1,
       variable: `x${SUB[i]}`,
+      bi,
       diagonal: aii,
-      formula: aii === 0 ? `No se puede despejar (a${i + 1}${i + 1} = 0)` : `(${numerator}) / ${aii}`,
+      terms,
     };
   });
 }
@@ -69,7 +74,7 @@ function buildClearedFormulas(A, b) {
  * Tarjeta de diagnóstico de dominancia diagonal con:
  * - Detalle fila por fila |a_ii| > Σ|a_ij|.
  * - Botón de reordenamiento automático de filas cuando la matriz puede mejorarse.
- * - Desplegable pedagógico con las 3 fórmulas despejadas del sistema actual.
+ * - Desplegable pedagógico con las 3 fórmulas despejadas en formato 2D apilado.
  */
 export default function DominanceCard({ diagnosis, matrixNum, vectorNum, suggestion, onApplyPermutation }) {
   const [showFormulas, setShowFormulas] = useState(false);
@@ -143,20 +148,72 @@ export default function DominanceCard({ diagnosis, matrixNum, vectorNum, suggest
             </div>
           ) : null}
 
-          {/* Desplegable con las 3 ecuaciones despejadas del sistema */}
+          {/* Desplegable con las 3 ecuaciones despejadas en formato matemático 2D */}
           {showFormulas ? (
-            <div className="animate-fade mt-3.5 rounded-xl border border-white/10 bg-slate-950/50 p-3.5">
-              <p className="mb-2 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-                Fórmulas de despeje para iterar (xᵢ = (bᵢ − Σ aᵢⱼ·xⱼ) / aᵢᵢ)
-              </p>
-              <div className="grid gap-1.5 font-mono text-xs text-slate-200">
+            <div className="animate-fade mt-3.5 rounded-xl border border-white/10 bg-slate-950/60 p-3.5">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                  Ecuaciones despejadas para iterar
+                </p>
+                <MathEq size="text-sm" className="text-slate-300">
+                  <span className="math-var">x</span>
+                  <span className="math-sub">i</span>
+                  <span className="math-op">=</span>
+                  <MathFrac
+                    num={
+                      <>
+                        <span className="math-var">b</span>
+                        <span className="math-sub">i</span>
+                        <span className="math-op">−</span>
+                        <span>∑</span>
+                        <span className="math-var ml-1">a</span>
+                        <span className="math-sub">ij</span>
+                        <span className="math-var">x</span>
+                        <span className="math-sub">j</span>
+                      </>
+                    }
+                    den={
+                      <>
+                        <span className="math-var">a</span>
+                        <span className="math-sub">ii</span>
+                      </>
+                    }
+                  />
+                </MathEq>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-3">
                 {clearedFormulas.map((item) => (
                   <div
                     key={item.variable}
-                    className="flex flex-wrap items-center gap-2 rounded-lg bg-white/5 px-3 py-1.5"
+                    className="scrollbar-slim flex items-center justify-center overflow-x-auto rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-slate-100"
                   >
-                    <span className="font-bold text-indigo-300">{item.variable} =</span>
-                    <span>{item.formula}</span>
+                    {item.diagonal === 0 ? (
+                      <span className="font-mono text-xs text-rose-300">
+                        {item.variable}: No despejable (a{item.index}
+                        {item.index} = 0)
+                      </span>
+                    ) : (
+                      <MathEq size="text-base">
+                        <span className="math-lhs font-bold text-indigo-300">{item.variable} =</span>
+                        <MathFrac
+                          num={
+                            <>
+                              <span className="math-num">{item.bi}</span>
+                              {item.terms.map((t) => (
+                                <span key={t.varLabel} className="math-row">
+                                  <span className="math-op">{t.sign}</span>
+                                  <span className="math-num">{t.absCoef}</span>
+                                  <span className="math-op-tight">·</span>
+                                  <span className="math-var text-cyan-200">{t.varLabel}</span>
+                                </span>
+                              ))}
+                            </>
+                          }
+                          den={<span className="math-num font-bold text-indigo-300">{item.diagonal}</span>}
+                        />
+                      </MathEq>
+                    )}
                   </div>
                 ))}
               </div>

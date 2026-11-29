@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, CircleAlert, CircleCheckBig, MousePointerClick, TrendingDown, TriangleAlert, X } from 'lucide-react';
 import { DECIMALS, relativeError, round6 } from '../../utils/numericalMethods.js';
+import { MathAbs, MathEq, MathFrac } from '../MathFormula2D.jsx';
 
 const ACCENTS = {
   indigo: {
@@ -98,7 +99,7 @@ function buildIterationStep(A, b, history, k, isGaussSeidel) {
 
 /**
  * Tabla dinámica de iteraciones: k | x1 | x2 | x3 | Error (%) con desglose
- * paso a paso al hacer clic en cualquier fila k >= 1.
+ * paso a paso en formato matemático 2D al hacer clic en cualquier fila k >= 1.
  */
 export default function ResultsTable({
   title,
@@ -158,7 +159,7 @@ export default function ResultsTable({
       <div className="flex items-center justify-between gap-2 border-b border-white/5 bg-slate-900/50 px-4 py-2 text-xs text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <MousePointerClick className="size-3.5 text-indigo-400" aria-hidden="true" />
-          Haz clic en cualquier iteración <strong className="text-slate-200">k ≥ 1</strong> para ver su reemplazo paso a paso.
+          Haz clic en cualquier iteración <strong className="text-slate-200">k ≥ 1</strong> para ver su reemplazo en fracción 2D.
         </span>
         {selectedK !== null ? (
           <button
@@ -218,7 +219,7 @@ export default function ResultsTable({
         </table>
       </div>
 
-      {/* Panel desplegable: Desarrollo Paso a Paso de la Iteración k */}
+      {/* Panel desplegable: Desarrollo Paso a Paso en notación matemática 2D */}
       {stepDetail ? (
         <div className="animate-fade border-t border-indigo-500/30 bg-slate-900/90 p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -241,49 +242,82 @@ export default function ResultsTable({
           <p className="mb-3 text-xs text-slate-400">
             {isGaussSeidel
               ? 'En Gauss-Seidel cada variable usa inmediatamente los valores recién calculados en esta misma iteración (resaltados en cyan).'
-              : `En Jacobi las tres ecuaciones usan únicamente los valores de la iteración anterior k = ${stepDetail.k - 1}.`}
+              : `En Jacobi las tres ecuaciones usan únicamente los valores de la iteración anterior k = ${stepDetail.k - 1} (resaltados en índigo).`}
           </p>
 
-          <div className="grid gap-2.5">
+          <div className="grid gap-3">
             {stepDetail.steps.map((step) => (
               <div
                 key={step.varName}
-                className="rounded-xl border border-white/10 bg-slate-950/60 p-3 font-mono text-xs"
+                className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5 text-slate-100"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold text-slate-100">
-                    {step.varName}
-                    <sup>({stepDetail.k})</sup> = ({step.bi}{' '}
-                    {step.terms.map((t) => (
-                      <span key={t.varName}>
-                        − ({t.coef})·
-                        <span
-                          className={
-                            t.fromCurrent
-                              ? 'rounded bg-cyan-500/20 px-1 text-cyan-300'
-                              : 'rounded bg-indigo-500/15 px-1 text-indigo-300'
-                          }
-                          title={
-                            t.fromCurrent
-                              ? `${t.varName}${t.iterTag} recién calculado en k = ${stepDetail.k}`
-                              : `${t.varName}${t.iterTag} de la iteración anterior k = ${stepDetail.k - 1}`
-                          }
-                        >
-                          {fmt(t.val)}
-                        </span>{' '}
-                      </span>
-                    ))}
-                    ) / {step.aii}
-                  </span>
+                {/* Fracción 2D apilada con el reemplazo numérico de la ecuación */}
+                <div className="scrollbar-slim flex flex-wrap items-center justify-between gap-3 overflow-x-auto py-1">
+                  <MathEq size="text-base">
+                    <span className="math-lhs font-bold text-indigo-300">
+                      {step.varName}
+                      <span className="math-sup">({stepDetail.k})</span> =
+                    </span>
+                    <MathFrac
+                      num={
+                        <>
+                          <span className="math-num">{step.bi}</span>
+                          {step.terms.map((t) => (
+                            <span key={t.varName} className="math-row">
+                              <span className="math-op">−</span>
+                              <span className="math-num">({t.coef})</span>
+                              <span className="math-op-tight">·</span>
+                              <span
+                                className={
+                                  t.fromCurrent
+                                    ? 'rounded bg-cyan-500/20 px-1.5 py-0.5 text-cyan-300'
+                                    : 'rounded bg-indigo-500/20 px-1.5 py-0.5 text-indigo-300'
+                                }
+                                title={
+                                  t.fromCurrent
+                                    ? `${t.varName}${t.iterTag} recién calculado en k = ${stepDetail.k}`
+                                    : `${t.varName}${t.iterTag} de la iteración anterior k = ${stepDetail.k - 1}`
+                                }
+                              >
+                                {fmt(t.val)}
+                              </span>
+                            </span>
+                          ))}
+                        </>
+                      }
+                      den={<span className="math-num font-bold text-indigo-300">{step.aii}</span>}
+                    />
+                  </MathEq>
 
-                  <span className="text-sm font-bold text-emerald-300">= {fmt(step.newVal)}</span>
+                  <MathEq size="text-lg">
+                    <span className="math-op">=</span>
+                    <span className="math-num font-bold text-emerald-300">{fmt(step.newVal)}</span>
+                  </MathEq>
                 </div>
 
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-1.5 text-[11px] text-slate-400">
-                  <span>
-                    ε({step.varName}) = |({fmt(step.newVal)} − {fmt(step.prevVal)}) / {fmt(step.newVal)}| × 100
-                  </span>
-                  <span className="font-semibold text-slate-300">= {fmt(step.err)} %</span>
+                {/* Fracción 2D apilada con el cálculo del error relativo porcentual */}
+                <div className="scrollbar-slim mt-2 flex flex-wrap items-center justify-between gap-2 overflow-x-auto border-t border-white/5 pt-2 text-slate-300">
+                  <MathEq size="text-sm">
+                    <span className="math-var text-amber-300">ε</span>
+                    <span>({step.varName})</span>
+                    <span className="math-op">=</span>
+                    <MathAbs>
+                      <MathFrac
+                        num={
+                          <>
+                            <span className="math-num">{fmt(step.newVal)}</span>
+                            <span className="math-op">−</span>
+                            <span className="math-num">({fmt(step.prevVal)})</span>
+                          </>
+                        }
+                        den={<span className="math-num">{fmt(step.newVal)}</span>}
+                      />
+                    </MathAbs>
+                    <span className="math-op">×</span>
+                    <span className="math-num">100</span>
+                  </MathEq>
+
+                  <span className="font-mono text-xs font-bold text-cyan-300">= {fmt(step.err)} %</span>
                 </div>
               </div>
             ))}

@@ -3,6 +3,8 @@ import { BookOpen, Dna, MousePointerClick, Sigma, Superscript, X } from 'lucide-
 import CalculatorLayout from './CalculatorLayout.jsx';
 import { ActionRow, NumberField, StopCriteriaFields } from './FormControls.jsx';
 import { ConvergenceCard, ErrorBanner, MethodEmptyState } from './ResultCards.jsx';
+import MathPreview from './MathPreview.jsx';
+import { MathAbs, MathEq, MathFrac, MathRadical } from '../MathFormula2D.jsx';
 import { errorTone, fmt, fmtPercent, fmtResidual, parseField } from './format.js';
 import { formatPolynomial, solveBairstow } from '../../utils/nonlinearMethods.js';
 
@@ -30,50 +32,199 @@ const FORMULAS = [
     name: 'Factor cuadrático buscado',
     accent: 'text-indigo-300',
     border: 'border-indigo-500/20 bg-indigo-500/10',
-    formula: 'x² − r·x − s   divide exactamente a P(x)',
+    formulaNode: (
+      <MathEq size="text-lg">
+        <span className="math-var">x</span>
+        <span className="math-sup">2</span>
+        <span className="math-op">−</span>
+        <span className="math-var text-indigo-300">r</span>
+        <span className="math-op-tight">·</span>
+        <span className="math-var">x</span>
+        <span className="math-op">−</span>
+        <span className="math-var text-cyan-300">s</span>
+        <span className="ml-3 font-sans text-xs text-slate-400">divide exactamente a P(x)</span>
+      </MathEq>
+    ),
     note: 'Bairstow busca los valores de r y s que anulan el resto de la división, de modo que el trinomio sea un factor del polinomio.',
   },
   {
-    name: 'Sistema 2×2 de corrección',
+    name: 'Sistema 2×2 y Regla de Cramer',
     accent: 'text-cyan-300',
     border: 'border-cyan-500/20 bg-cyan-500/10',
-    formula: 'c₂·Δr + c₃·Δs = −b₁ ;   c₁·Δr + c₂·Δs = −b₀ ;   D = c₂² − c₁·c₃',
+    formulaNode: (
+      <div className="flex flex-wrap items-center gap-4">
+        <MathEq size="text-base">
+          <span>Δ</span>
+          <span className="math-var">r</span>
+          <span className="math-op">=</span>
+          <MathFrac
+            num={
+              <>
+                <span className="math-op-tight">−</span>
+                <span className="math-var">b</span>
+                <span className="math-sub">1</span>
+                <span className="math-var">c</span>
+                <span className="math-sub">2</span>
+                <span className="math-op">+</span>
+                <span className="math-var">b</span>
+                <span className="math-sub">0</span>
+                <span className="math-var">c</span>
+                <span className="math-sub">3</span>
+              </>
+            }
+            den={
+              <>
+                <span className="math-var">c</span>
+                <span className="math-sub">2</span>
+                <span className="math-sup">2</span>
+                <span className="math-op">−</span>
+                <span className="math-var">c</span>
+                <span className="math-sub">1</span>
+                <span className="math-var">c</span>
+                <span className="math-sub">3</span>
+              </>
+            }
+          />
+        </MathEq>
+        <MathEq size="text-base">
+          <span>Δ</span>
+          <span className="math-var">s</span>
+          <span className="math-op">=</span>
+          <MathFrac
+            num={
+              <>
+                <span className="math-op-tight">−</span>
+                <span className="math-var">b</span>
+                <span className="math-sub">0</span>
+                <span className="math-var">c</span>
+                <span className="math-sub">2</span>
+                <span className="math-op">+</span>
+                <span className="math-var">b</span>
+                <span className="math-sub">1</span>
+                <span className="math-var">c</span>
+                <span className="math-sub">1</span>
+              </>
+            }
+            den={
+              <>
+                <span className="math-var">c</span>
+                <span className="math-sub">2</span>
+                <span className="math-sup">2</span>
+                <span className="math-op">−</span>
+                <span className="math-var">c</span>
+                <span className="math-sub">1</span>
+                <span className="math-var">c</span>
+                <span className="math-sub">3</span>
+              </>
+            }
+          />
+        </MathEq>
+      </div>
+    ),
     note: 'Los arreglos b y c salen de una doble división sintética. Resolver el sistema entrega las correcciones Δr y Δs de cada iteración.',
   },
   {
-    name: 'Raíces del trinomio',
+    name: 'Raíces del trinomio cuadrático',
     accent: 'text-purple-300',
     border: 'border-purple-500/20 bg-purple-500/10',
-    formula: 'Dq = r² + 4s ;   x = ( r ± √Dq ) / 2',
-    note: 'Si Dq ≥ 0 las dos raíces son reales; si Dq < 0 forman un par complejo conjugado r/2 ± (√|Dq| / 2) i.',
+    formulaNode: (
+      <div className="flex flex-wrap items-center gap-4">
+        <MathEq size="text-lg">
+          <span className="math-var">x</span>
+          <span className="math-op">=</span>
+          <MathFrac
+            num={
+              <>
+                <span className="math-var">r</span>
+                <span className="math-op">±</span>
+                <MathRadical>
+                  <span className="math-var">r</span>
+                  <span className="math-sup">2</span>
+                  <span className="math-op">+</span>
+                  <span className="math-num">4</span>
+                  <span className="math-var">s</span>
+                </MathRadical>
+              </>
+            }
+            den={<span className="math-num">2</span>}
+          />
+        </MathEq>
+      </div>
+    ),
+    note: 'Si Dq = r² + 4s ≥ 0 las dos raíces son reales; si Dq < 0 forman un par complejo conjugado.',
   },
 ];
 
+const STOP_CRITERIA_NODE = (
+  <div className="flex flex-wrap items-center gap-4">
+    <MathEq size="text-base">
+      <span className="math-var text-amber-300">ε</span>
+      <span className="math-sub">r</span>
+      <span className="math-op">=</span>
+      <MathAbs>
+        <MathFrac num={<span>Δr</span>} den={<span className="math-var">r</span>} />
+      </MathAbs>
+      <span className="math-op">×</span>
+      <span className="math-num">100 %</span>
+      <span className="math-op">≤</span>
+      <span className="math-num text-emerald-300">tol</span>
+    </MathEq>
+    <MathEq size="text-base">
+      <span className="math-var text-amber-300">ε</span>
+      <span className="math-sub">s</span>
+      <span className="math-op">=</span>
+      <MathAbs>
+        <MathFrac num={<span>Δs</span>} den={<span className="math-var">s</span>} />
+      </MathAbs>
+      <span className="math-op">×</span>
+      <span className="math-num">100 %</span>
+      <span className="math-op">≤</span>
+      <span className="math-num text-emerald-300">tol</span>
+    </MathEq>
+  </div>
+);
+
 /**
- * Representa el factor cuadrático x² − r·x − s con los signos ya resueltos,
- * para que el estudiante lea el trinomio tal como lo escribiría a mano.
- * @param {number} r
- * @param {number} s
- * @returns {string}
+ * Construye una expresión compatible con `MathPreview` a partir de los
+ * coeficientes del polinomio en orden descendente.
  */
-function formatQuadratic(r, s) {
-  const term = (coefficient, text) => {
-    const sign = coefficient < 0 ? '+' : '−';
-    return ` ${sign} ${Math.abs(coefficient).toFixed(6)}${text}`;
-  };
-  return `x²${term(r, 'x')}${term(s, '')}`;
+function polynomialToExpr(coefficients) {
+  const degree = coefficients.length - 1;
+  const terms = [];
+
+  coefficients.forEach((coef, idx) => {
+    if (!Number.isFinite(coef) || coef === 0) return;
+    const power = degree - idx;
+    const abs = Math.abs(coef);
+    const sign = coef < 0 ? '-' : '+';
+    let term = '';
+
+    if (power === 0) term = `${abs}`;
+    else if (power === 1) term = abs === 1 ? 'x' : `${abs}x`;
+    else term = abs === 1 ? `x^${power}` : `${abs}x^${power}`;
+
+    if (terms.length === 0) {
+      terms.push(coef < 0 ? `-${term}` : term);
+    } else {
+      terms.push(`${sign} ${term}`);
+    }
+  });
+
+  return terms.length === 0 ? '0' : terms.join(' ');
 }
 
 /**
- * Texto del factor según su naturaleza: potencia de x para las raíces nulas,
- * binomio para el factor lineal y trinomio para el cuadrático.
- * @param {{kind:string, degree:number, r:number, s:number}} factor
- * @returns {string}
+ * Expresión de un factor extraído lista para `MathPreview`.
  */
-function formatFactor(factor) {
-  if (factor.kind === 'zero') return factor.degree > 1 ? `x${SUPERSCRIPTS[factor.degree] ?? ''}` : 'x';
-  if (factor.kind === 'linear') return `x ${factor.r < 0 ? '+' : '−'} ${Math.abs(factor.r).toFixed(6)}`;
-  return formatQuadratic(factor.r, factor.s);
+function factorToExpr(factor) {
+  if (factor.kind === 'zero') return factor.degree > 1 ? `x^${factor.degree}` : 'x';
+  if (factor.kind === 'linear') {
+    const sign = factor.r < 0 ? '+' : '-';
+    return `x ${sign} ${Math.abs(factor.r).toFixed(6)}`;
+  }
+  const rSign = factor.r < 0 ? '+' : '-';
+  const sSign = factor.s < 0 ? '+' : '-';
+  return `x^2 ${rSign} ${Math.abs(factor.r).toFixed(6)}x ${sSign} ${Math.abs(factor.s).toFixed(6)}`;
 }
 
 /** Subtítulo que describe el tipo de factor en el encabezado de su tarjeta. */
@@ -83,13 +234,6 @@ const FACTOR_KIND_LABEL = {
   quadratic: ' · cuadrático',
 };
 
-/**
- * Ajusta la longitud del arreglo de coeficientes al grado elegido,
- * conservando los valores que el usuario ya había escrito.
- * @param {string[]} current
- * @param {number} degree
- * @returns {string[]}
- */
 function resizeCoefficients(current, degree) {
   const size = degree + 1;
   if (current.length === size) return current;
@@ -112,13 +256,13 @@ export default function BairstowCalculator() {
 
   const [result, setResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
-  const [selectedStep, setSelectedStep] = useState(null); // { factorIndex, k }
+  const [selectedStep, setSelectedStep] = useState(null);
 
-  /** Vista previa del polinomio, recalculada al editar cualquier coeficiente. */
-  const preview = useMemo(() => {
+  /** Vista previa 2D del polinomio, recalculada al editar cualquier coeficiente. */
+  const previewExpr = useMemo(() => {
     const values = coefficients.map((raw) => (String(raw).trim() === '' ? 0 : parseField(raw)));
     if (values.some((value) => !Number.isFinite(value))) return null;
-    return formatPolynomial(values);
+    return polynomialToExpr(values);
   }, [coefficients]);
 
   const handleDegreeChange = (next) => {
@@ -126,6 +270,7 @@ export default function BairstowCalculator() {
     setCoefficients((previous) => resizeCoefficients(previous, next));
     setResult(null);
     setErrorMessage('');
+    setSelectedStep(null);
   };
 
   const handleCoefficientChange = (index, value) => {
@@ -141,6 +286,7 @@ export default function BairstowCalculator() {
     setMaxIterations('50');
     setResult(null);
     setErrorMessage('');
+    setSelectedStep(null);
   };
 
   const handleLoadExample = () => {
@@ -152,12 +298,12 @@ export default function BairstowCalculator() {
     setMaxIterations(EXAMPLE.maxIterations);
     setResult(null);
     setErrorMessage('');
+    setSelectedStep(null);
   };
 
   const handleSolve = () => {
     setErrorMessage('');
 
-    // Un coeficiente vacío se interpreta como cero, salvo el principal.
     const values = coefficients.map((raw) => (String(raw).trim() === '' ? 0 : parseField(raw)));
 
     if (values.some((value) => !Number.isFinite(value))) {
@@ -188,6 +334,7 @@ export default function BairstowCalculator() {
       setResult({
         tolerance: parseField(tolerance),
         polynomial: formatPolynomial(values),
+        polynomialExpr: polynomialToExpr(values),
         ...solveBairstow({
           coefficients: values,
           r0: startR,
@@ -278,19 +425,19 @@ export default function BairstowCalculator() {
           })}
         </div>
 
-        {/* Vista previa en tiempo real del polinomio escrito. */}
-        <div className="mt-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-3">
-          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-            <Sigma className="size-3.5" aria-hidden="true" />
-            Polinomio
+        {/* Vista previa 2D en tiempo real del polinomio escrito. */}
+        <div className="mt-2.5 rounded-xl border border-white/10 bg-slate-950/60 px-3.5 py-2.5">
+          <p className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+            <Sigma className="size-3.5 text-indigo-400" aria-hidden="true" />
+            Polinomio en notación 2D
           </p>
-          <p className="scrollbar-slim overflow-x-auto font-mono text-sm whitespace-nowrap text-slate-200">
-            {preview === null ? (
-              <span className="text-rose-300">Revise los coeficientes: hay valores no numéricos.</span>
+          <div className="scrollbar-slim overflow-x-auto text-slate-100">
+            {previewExpr === null ? (
+              <span className="text-xs text-rose-300">Revise los coeficientes: hay valores no numéricos.</span>
             ) : (
-              `P(x) = ${preview}`
+              <MathPreview expression={previewExpr} prefix="P(x) =" />
             )}
-          </p>
+          </div>
         </div>
       </div>
 
@@ -330,7 +477,7 @@ export default function BairstowCalculator() {
           formulas={FORMULAS}
           stopCriteria={{
             title: 'Criterio de parada y deflación',
-            formula: 'εr = | Δr / r | × 100 % ≤ tol    y    εs = | Δs / s | × 100 % ≤ tol',
+            formulaNode: STOP_CRITERIA_NODE,
             note: 'Cuando ambos errores cumplen la tolerancia el factor queda hallado; el polinomio se deflaciona con el cociente de la división y el proceso se repite hasta quedar en grado 2 o 1, que se resuelven de forma directa.',
           }}
         />
@@ -342,6 +489,7 @@ export default function BairstowCalculator() {
             status={result.status}
             title="Raíces del polinomio"
             message={result.message}
+            equationNode={<MathPreview expression={result.polynomialExpr} prefix="P(x) =" />}
             metrics={[
               { label: 'Grado', value: String(result.degree) },
               { label: 'Raíces halladas', value: String(result.allRoots.length) },
@@ -370,13 +518,17 @@ export default function BairstowCalculator() {
                   }`}
                 >
                   <div className="mb-1 flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold">x{root.index}</span>
+                    <span className="font-mono text-xs font-bold">x{SUPERSCRIPTS[root.index] ? `_${root.index}` : root.index}</span>
                     <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase">
                       {root.isComplex ? 'Compleja' : 'Real'}
                     </span>
                   </div>
-                  <p className="font-mono text-sm font-bold break-all tabular">{root.label}</p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-400">|P(x{root.index})| = {fmtResidual(root.residual)}</p>
+                  <p className="font-mono text-sm font-bold break-all tabular">
+                    x<sub>{root.index}</sub> = {root.label}
+                  </p>
+                  <p className="mt-1 font-mono text-[11px] text-slate-400">
+                    |P(x<sub>{root.index}</sub>)| = {fmtResidual(root.residual)}
+                  </p>
                 </div>
               ))}
             </div>
@@ -395,9 +547,9 @@ export default function BairstowCalculator() {
                     Factor {factor.factorIndex}
                     {FACTOR_KIND_LABEL[factor.kind] ?? ''}
                   </h3>
-                  <p className="scrollbar-slim overflow-x-auto font-mono text-xs whitespace-nowrap text-slate-400">
-                    {formatFactor(factor)}
-                  </p>
+                  <div className="scrollbar-slim overflow-x-auto text-slate-200">
+                    <MathPreview expression={factorToExpr(factor)} compact />
+                  </div>
                 </div>
 
                 <span
@@ -413,8 +565,6 @@ export default function BairstowCalculator() {
                 </span>
               </header>
 
-              {/* r, s y el discriminante solo tienen sentido en los factores
-                  cuadráticos: el de raíces nulas no proviene de la iteración. */}
               {factor.kind === 'quadratic' ? (
                 <div className="grid grid-cols-3 divide-x divide-white/10 border-b border-white/10 bg-white/[0.02]">
                   <div className="px-3 py-2.5 text-center">
@@ -438,22 +588,45 @@ export default function BairstowCalculator() {
                 </div>
               ) : null}
 
-              {/* Raíces aportadas por este factor */}
-              <div className="flex flex-wrap gap-2 px-4 py-3 sm:px-5">
-                {factor.roots.map((root, index) => (
-                  <span
-                    key={`${factor.factorIndex}-root-${index}`}
-                    className={`rounded-lg border px-2.5 py-1 font-mono text-xs ${
-                      root.isComplex
-                        ? 'border-purple-500/30 bg-purple-500/10 text-purple-300'
-                        : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
-                    }`}
-                  >
-                    {root.imag === 0
-                      ? root.real.toFixed(6)
-                      : `${root.real.toFixed(6)} ${root.imag > 0 ? '+' : '−'} ${Math.abs(root.imag).toFixed(6)} i`}
-                  </span>
-                ))}
+              {/* Raíces aportadas por este factor con su fórmula cuadrática 2D */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                <div className="flex flex-wrap gap-2">
+                  {factor.roots.map((root, index) => (
+                    <span
+                      key={`${factor.factorIndex}-root-${index}`}
+                      className={`rounded-lg border px-2.5 py-1 font-mono text-xs ${
+                        root.isComplex
+                          ? 'border-purple-500/30 bg-purple-500/10 text-purple-300'
+                          : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
+                      }`}
+                    >
+                      {root.imag === 0
+                        ? root.real.toFixed(6)
+                        : `${root.real.toFixed(6)} ${root.imag > 0 ? '+' : '−'} ${Math.abs(root.imag).toFixed(6)} i`}
+                    </span>
+                  ))}
+                </div>
+
+                {factor.kind === 'quadratic' ? (
+                  <div className="scrollbar-slim overflow-x-auto text-slate-300">
+                    <MathEq size="text-sm">
+                      <span className="math-var">x</span>
+                      <span className="math-op">=</span>
+                      <MathFrac
+                        num={
+                          <>
+                            <span className="math-num">{fmt(factor.r)}</span>
+                            <span className="math-op">±</span>
+                            <MathRadical>
+                              <span className="math-num">{fmt(factor.discriminant)}</span>
+                            </MathRadical>
+                          </>
+                        }
+                        den={<span className="math-num">2</span>}
+                      />
+                    </MathEq>
+                  </div>
+                ) : null}
               </div>
 
               {factor.iterationsHistory.length > 0 ? (
@@ -461,7 +634,7 @@ export default function BairstowCalculator() {
                   <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-slate-900/50 px-4 py-2 text-xs text-slate-400">
                     <span className="inline-flex items-center gap-1.5">
                       <MousePointerClick className="size-3.5 text-purple-400" aria-hidden="true" />
-                      Haz clic en cualquier iteración <strong className="text-slate-200">k</strong> para ver la doble división sintética y el sistema 2×2.
+                      Haz clic en cualquier iteración <strong className="text-slate-200">k</strong> para ver la doble división sintética y las fracciones de Cramer en 2D.
                     </span>
                     {selectedStep?.factorIndex === factor.factorIndex ? (
                       <button
@@ -554,12 +727,12 @@ export default function BairstowCalculator() {
                             </button>
                           </div>
 
-                          <div className="grid gap-2.5 font-mono text-xs">
-                            <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
+                          <div className="grid gap-2.5 text-slate-100">
+                            <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5 font-mono text-xs">
                               <p className="font-sans text-[11px] font-semibold text-slate-400 uppercase">
                                 1. Doble división sintética con r = {fmt(row.rPrev)} , s = {fmt(row.sPrev)}
                               </p>
-                              <p className="mt-1 text-slate-300">
+                              <p className="mt-1.5 text-slate-300">
                                 Coeficientes <strong className="text-indigo-300">b</strong> (bₙ … b₀): [{row.bDesc.map((v) => fmt(v)).join(' , ')}]
                               </p>
                               <p className="mt-1 text-slate-300">
@@ -567,41 +740,83 @@ export default function BairstowCalculator() {
                               </p>
                             </div>
 
-                            <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                              <p className="font-sans text-[11px] font-semibold text-slate-400 uppercase">
-                                2. Sistema 2×2 para hallar Δr y Δs
+                            <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5">
+                              <p className="mb-2 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                                2. Sistema 2×2 y Fracciones de Cramer para Δr y Δs
                               </p>
-                              <p className="mt-1 text-slate-200">
-                                ({fmt(row.c2)})·Δr + ({fmt(row.c3)})·Δs = −({fmt(row.b1)})
-                              </p>
-                              <p className="mt-0.5 text-slate-200">
-                                ({fmt(row.c1)})·Δr + ({fmt(row.c2)})·Δs = −({fmt(row.b0)})
-                              </p>
-                              <p className="mt-1.5 border-t border-white/5 pt-1.5 text-slate-300">
+                              <p className="font-mono text-xs text-slate-300">
                                 Determinante D = c₂² − c₁·c₃ = ({fmt(row.c2)})² − ({fmt(row.c1)})·({fmt(row.c3)}) ={' '}
                                 <span className="font-bold text-purple-300">{fmt(row.determinant)}</span>
                               </p>
-                              <p className="mt-1 text-slate-200">
-                                Δr = <span className="font-bold text-indigo-300">{fmt(row.dr)}</span>
-                                {'   ·   '}
-                                Δs = <span className="font-bold text-cyan-300">{fmt(row.ds)}</span>
-                              </p>
+
+                              <div className="scrollbar-slim mt-2 grid gap-2 overflow-x-auto border-t border-white/5 pt-2 sm:grid-cols-2">
+                                <MathEq size="text-sm">
+                                  <span>Δ</span>
+                                  <span className="math-var text-indigo-300">r</span>
+                                  <span className="math-op">=</span>
+                                  <MathFrac
+                                    num={
+                                      <>
+                                        <span>−({fmt(row.b1)})({fmt(row.c2)}) + ({fmt(row.b0)})({fmt(row.c3)})</span>
+                                      </>
+                                    }
+                                    den={<span className="text-purple-300">{fmt(row.determinant)}</span>}
+                                  />
+                                  <span className="math-op">=</span>
+                                  <span className="font-bold text-indigo-300">{fmt(row.dr)}</span>
+                                </MathEq>
+
+                                <MathEq size="text-sm">
+                                  <span>Δ</span>
+                                  <span className="math-var text-cyan-300">s</span>
+                                  <span className="math-op">=</span>
+                                  <MathFrac
+                                    num={
+                                      <>
+                                        <span>−({fmt(row.b0)})({fmt(row.c2)}) + ({fmt(row.b1)})({fmt(row.c1)})</span>
+                                      </>
+                                    }
+                                    den={<span className="text-purple-300">{fmt(row.determinant)}</span>}
+                                  />
+                                  <span className="math-op">=</span>
+                                  <span className="font-bold text-cyan-300">{fmt(row.ds)}</span>
+                                </MathEq>
+                              </div>
                             </div>
 
-                            <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                              <p className="font-sans text-[11px] font-semibold text-slate-400 uppercase">
-                                3. Actualización y errores relativos
+                            <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5">
+                              <p className="mb-2 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                                3. Actualización y Errores Relativos en 2D
                               </p>
-                              <p className="mt-1 text-slate-200">
-                                r<sub>nuevo</sub> = {fmt(row.rPrev)} + ({fmt(row.dr)}) ={' '}
-                                <span className="font-bold text-emerald-300">{fmt(row.r)}</span>
-                                {'   →   '}εr = {fmtPercent(row.errorR)} %
-                              </p>
-                              <p className="mt-0.5 text-slate-200">
-                                s<sub>nuevo</sub> = {fmt(row.sPrev)} + ({fmt(row.ds)}) ={' '}
-                                <span className="font-bold text-emerald-300">{fmt(row.s)}</span>
-                                {'   →   '}εs = {fmtPercent(row.errorS)} %
-                              </p>
+                              <div className="scrollbar-slim grid gap-2 overflow-x-auto sm:grid-cols-2">
+                                <MathEq size="text-sm">
+                                  <span className="math-var text-amber-300">ε</span>
+                                  <span className="math-sub">r</span>
+                                  <span className="math-op">=</span>
+                                  <MathAbs>
+                                    <MathFrac
+                                      num={<span>{fmt(row.dr)}</span>}
+                                      den={<span className="text-emerald-300">{fmt(row.r)}</span>}
+                                    />
+                                  </MathAbs>
+                                  <span className="math-op">× 100 =</span>
+                                  <span className="font-bold text-cyan-300">{fmtPercent(row.errorR)} %</span>
+                                </MathEq>
+
+                                <MathEq size="text-sm">
+                                  <span className="math-var text-amber-300">ε</span>
+                                  <span className="math-sub">s</span>
+                                  <span className="math-op">=</span>
+                                  <MathAbs>
+                                    <MathFrac
+                                      num={<span>{fmt(row.ds)}</span>}
+                                      den={<span className="text-emerald-300">{fmt(row.s)}</span>}
+                                    />
+                                  </MathAbs>
+                                  <span className="math-op">× 100 =</span>
+                                  <span className="font-bold text-cyan-300">{fmtPercent(row.errorS)} %</span>
+                                </MathEq>
+                              </div>
                             </div>
                           </div>
                         </div>

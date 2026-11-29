@@ -129,6 +129,127 @@ const TOUR_SCRIPTS = {
       },
     ],
   },
+  differentiation: {
+    contextTitle: 'Guía rápida · Diferenciación Numérica (Previo Final)',
+    steps: [
+      {
+        target: 'pf-tabs',
+        title: '1. Selector de métodos del Previo Final',
+        description:
+          'Aquí puedes alternar entre Diferenciación Numérica (2, 3 y 5 puntos) y los cuatro métodos de Integración Numérica (Trapecio, Simpson, Romberg y Cuadratura Gaussiana).',
+      },
+      {
+        target: 'p2-expression',
+        title: '2. Función f(x) a derivar en 2D',
+        description:
+          'Escribe la función f(x) usando el visor matemático interactivo o el teclado Photomath.',
+      },
+      {
+        target: 'pf-params',
+        title: '3. Punto de evaluación x₀ y paso h',
+        description:
+          'Indica el punto x₀ donde quieres aproximar la derivada f′(x₀) y el tamaño de paso h (por ejemplo 0.1).',
+      },
+      {
+        target: 'p2-results',
+        title: '4. Comparativa de 2, 3 y 5 puntos en Fracción 2D',
+        description:
+          'Verás simultáneamente las fórmulas Progresiva, Regresiva, de 3 puntos y de 5 puntos. Haz clic sobre cualquiera de ellas para desplegar la fracción 2D con todos los nodos reemplazados.',
+      },
+    ],
+  },
+  trapezoidal: {
+    contextTitle: 'Guía rápida · Método del Trapecio (Previo Final)',
+    steps: [
+      {
+        target: 'p2-expression',
+        title: '1. Integrando f(x)',
+        description:
+          'Ingresa la función f(x) que deseas integrar en el intervalo [a, b].',
+      },
+      {
+        target: 'pf-params',
+        title: '2. Límites [a, b] y subintervalos n',
+        description:
+          'Define a, b y el número de trapecios n. Con n = 1 aplicas Trapecio Simple; con n > 1 aplicas Trapecio Compuesto.',
+      },
+      {
+        target: 'p2-results',
+        title: '3. Desarrollo en Fracción 2D y tabla de pesos',
+        description:
+          'Aquí verás el área aproximada, la sustitución en la fracción h/2 · [f(a) + 2Σf(xᵢ) + f(b)] y la tabla completa de nodos con pesos ×1 y ×2.',
+      },
+    ],
+  },
+  simpson: {
+    contextTitle: 'Guía rápida · Método de Simpson 1/3 y 3/8 (Previo Final)',
+    steps: [
+      {
+        target: 'p2-expression',
+        title: '1. Variante (1/3 o 3/8) e integrando f(x)',
+        description:
+          'Elige entre Simpson 1/3 (parábolas, requiere n par) o Simpson 3/8 (cúbicas, requiere n múltiplo de 3) y escribe f(x).',
+      },
+      {
+        target: 'pf-params',
+        title: '2. Límites [a, b] y subintervalos n',
+        description:
+          'Ingresa a, b y la cantidad de segmentos n respetando la paridad o múltiplo de 3 de la regla elegida.',
+      },
+      {
+        target: 'p2-results',
+        title: '3. Fórmula sustituida en 2D y tabla de pesos',
+        description:
+          'Verás el desarrollo en fracción 2D con las sumas impares (×4) y pares (×2) o múltiplos de 3, junto con la tabla detallada de nodos.',
+      },
+    ],
+  },
+  romberg: {
+    contextTitle: 'Guía rápida · Integración de Romberg (Previo Final)',
+    steps: [
+      {
+        target: 'p2-expression',
+        title: '1. Función f(x) a integrar',
+        description:
+          'Escribe el integrando f(x) usando el editor interactivo Photomath.',
+      },
+      {
+        target: 'pf-params',
+        title: '2. Límites [a, b] y niveles K de extrapolación',
+        description:
+          'Elige cuántos niveles K (de 2 a 8) tendrá la matriz triangular. Cada nivel duplica los trapecios y aplica Extrapolación de Richardson.',
+      },
+      {
+        target: 'p2-results',
+        title: '3. Matriz Triangular R(k, j) clicable',
+        description:
+          'Haz clic sobre cualquier celda R(k, j) de la tabla triangular para ver la fracción 2D exacta de Extrapolación de Richardson con la que se obtuvo.',
+      },
+    ],
+  },
+  gauss: {
+    contextTitle: 'Guía rápida · Cuadratura Gaussiana (Previo Final)',
+    steps: [
+      {
+        target: 'p2-expression',
+        title: '1. Puntos de Gauss-Legendre (2 a 5) y función f(x)',
+        description:
+          'Elige con cuántos puntos de Gauss-Legendre deseas integrar (n = 2, 3, 4 o 5 puntos) y escribe f(x).',
+      },
+      {
+        target: 'pf-params',
+        title: '2. Intervalo de integración [a, b]',
+        description:
+          'Ingresa los límites a y b. La calculadora realizará automáticamente el cambio de variable hacia el intervalo canónico [−1, 1].',
+      },
+      {
+        target: 'p2-results',
+        title: '3. Transformación en 2D y tabla de Legendre clicable',
+        description:
+          'Verás la transformación lineal x(t) en fracción 2D y la tabla con las raíces tᵢ y pesos cᵢ. Haz clic en cualquier fila para ver cómo se transformó tᵢ al punto xᵢ.',
+      },
+    ],
+  },
 };
 
 /**

@@ -25,8 +25,9 @@ export const USER_MANUAL_SECTIONS = [
   { id: 'um-editor', label: '3. Editor y Teclado Photomath' },
   { id: 'um-catalogo', label: '4. Catálogo de Funciones 2D' },
   { id: 'um-previo2', label: '5. Previo 2: Las 3 Calculadoras' },
-  { id: 'um-aprendizaje', label: '6. Modo Aprendizaje Paso a Paso' },
-  { id: 'um-casos', label: '7. Casos de Prueba y Solución de Errores' },
+  { id: 'um-previofinal', label: '6. Previo Final: Derivación e Integración' },
+  { id: 'um-aprendizaje', label: '7. Modo Aprendizaje Paso a Paso' },
+  { id: 'um-casos', label: '8. Casos de Prueba y Solución de Errores' },
 ];
 
 /** Catálogo completo de funciones y constantes aceptadas por el editor. */
@@ -504,7 +505,100 @@ export default function UserManualContent({ onLaunchCalculator }) {
         </div>
       </section>
 
-      {/* ---------------- 6. Modo Aprendizaje Paso a Paso ---------------- */}
+      {/* ---------------- 6. Previo Final: Diferenciación e Integración Numérica ---------------- */}
+      <section id="um-previofinal" className="card p-6 sm:p-7">
+        <div className="mb-4 flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-cyan-500/25 bg-cyan-500/10 text-cyan-300">
+            <Calculator className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-[11px] font-semibold tracking-wider text-cyan-300 uppercase">Sección 6</p>
+            <h2 className="text-lg font-bold text-slate-100 sm:text-xl">
+              Previo Final: Diferenciación Numérica e Integración Numérica
+            </h2>
+          </div>
+        </div>
+
+        <p className="text-sm leading-relaxed text-slate-300">
+          El módulo <strong className="text-white">Previo Final</strong> agrupa 5 calculadoras especializadas para
+          aproximar derivadas <span className="font-mono">f′(x₀)</span> e integrales definidas{' '}
+          <span className="font-mono">∫ f(x) dx</span> con desarrollo completo en fracciones 2D:
+        </p>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="rounded-2xl border border-indigo-500/20 bg-indigo-500/[0.04] p-4">
+            <h3 className="text-sm font-bold text-indigo-300">
+              A. Diferenciación Numérica (2, 3 y 5 Puntos)
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+              Ingresa <span className="font-mono">f(x)</span>, el punto <span className="font-mono">x₀</span> y el paso{' '}
+              <span className="font-mono">h</span>. Calcula y compara simultáneamente:
+            </p>
+            <ul className="mt-2 space-y-1 text-xs text-slate-400">
+              <li>• <strong className="text-slate-200">2 puntos O(h):</strong> Diferencia Progresiva y Regresiva.</li>
+              <li>• <strong className="text-slate-200">3 puntos O(h²):</strong> Centrada (punto medio) y en el Extremo (progresiva/regresiva).</li>
+              <li>• <strong className="text-slate-200">5 puntos O(h⁴):</strong> Centrada de alta precisión y en el Extremo.</li>
+            </ul>
+            {onLaunchCalculator ? (
+              <button
+                type="button"
+                onClick={() => onLaunchCalculator('differentiation')}
+                className="no-print mt-3 inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-1.5 text-xs font-bold text-indigo-200 transition hover:bg-indigo-500/25"
+              >
+                Abrir Diferenciación Numérica
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+
+          <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/[0.04] p-4">
+            <h3 className="text-sm font-bold text-cyan-300">
+              B. Integración Numérica (Trapecio, Simpson, Romberg y Gauss)
+            </h3>
+            <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-slate-300">
+              <li>
+                • <strong className="text-white">Método del Trapecio:</strong> Simple (<span className="font-mono">n=1</span>)
+                y Compuesto (<span className="font-mono">n</span> segmentos con pesos <span className="font-mono">1, 2, …, 2, 1</span>).
+              </li>
+              <li>
+                • <strong className="text-white">Método de Simpson:</strong> Regla <span className="font-mono">1/3</span>{' '}
+                (<span className="font-mono">n</span> par, pesos <span className="font-mono">1, 4, 2, …, 1</span>) y Regla{' '}
+                <span className="font-mono">3/8</span> (<span className="font-mono">n</span> múltiplo de 3).
+              </li>
+              <li>
+                • <strong className="text-white">Integración de Romberg:</strong> Matriz triangular{' '}
+                <span className="font-mono">R(k, j)</span> con Extrapolación de Richardson clicable celda por celda.
+              </li>
+              <li>
+                • <strong className="text-white">Cuadratura Gaussiana:</strong> Gauss-Legendre de 2 a 5 puntos con cambio
+                de intervalo <span className="font-mono">[a, b] → [−1, 1]</span> en fracción 2D.
+              </li>
+            </ul>
+            {onLaunchCalculator ? (
+              <div className="no-print mt-3 flex flex-wrap gap-1.5">
+                {[
+                  { id: 'trapezoidal', label: 'Trapecio' },
+                  { id: 'simpson', label: 'Simpson' },
+                  { id: 'romberg', label: 'Romberg' },
+                  { id: 'gauss', label: 'Cuadratura Gauss' },
+                ].map((btn) => (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    onClick={() => onLaunchCalculator(btn.id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/15 px-2.5 py-1 text-xs font-bold text-cyan-200 transition hover:bg-cyan-500/25"
+                  >
+                    {btn.label}
+                    <ArrowRight className="size-3" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- 7. Modo Aprendizaje Paso a Paso ---------------- */}
       <section id="um-aprendizaje" className="card p-6 sm:p-7">
         <div className="mb-4 flex items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">

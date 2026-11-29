@@ -1,4 +1,4 @@
 # Tarea Activa
 
-- **Recién completado:** `PLAN_10_LIMPIEZA_CABECERA_MANUALES.md` — Eliminados el bloque "Documentación Oficial" y el botón PDF en `ManualsView.jsx`.
+- **Recién completado:** `PLAN_13_AUDITORIA_Y_UX_PREVIO_FINAL.md` — Navegación en 2 niveles (Diferenciación | Integración), blindaje de dominio en diferenciación, tabla de nodos, chips rápidos, integrales definidas 2D y errores relativos estimados.
 - **Próximo paso:** En espera de validación del usuario.

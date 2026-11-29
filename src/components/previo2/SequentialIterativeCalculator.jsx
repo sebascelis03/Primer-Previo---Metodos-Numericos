@@ -3,6 +3,8 @@ import { BookOpen, MousePointerClick, RefreshCw, TableProperties, X } from 'luci
 import CalculatorLayout from './CalculatorLayout.jsx';
 import { ActionRow, ExpressionField, NumberField, StopCriteriaFields } from './FormControls.jsx';
 import { ConvergenceCard, ErrorBanner, MethodEmptyState } from './ResultCards.jsx';
+import MathPreview from './MathPreview.jsx';
+import { MathAbs, MathEq, MathFrac } from '../MathFormula2D.jsx';
 import { errorTone, fmt, fmtPercent, parseField } from './format.js';
 import { solveFixedPoint } from '../../utils/nonlinearMethods.js';
 
@@ -21,17 +23,71 @@ const FORMULAS = [
     name: 'Iteración de punto fijo',
     accent: 'text-indigo-300',
     border: 'border-indigo-500/20 bg-indigo-500/10',
-    formula: 'x₍ₖ₊₁₎ = g(xₖ)',
+    formulaNode: (
+      <MathEq size="text-lg">
+        <span className="math-var">x</span>
+        <span className="math-sub">k+1</span>
+        <span className="math-op">=</span>
+        <span className="math-fn">g</span>
+        <span>(</span>
+        <span className="math-var">x</span>
+        <span className="math-sub">k</span>
+        <span>)</span>
+      </MathEq>
+    ),
     note: 'La ecuación f(x) = 0 se reescribe como x = g(x) y cada valor obtenido alimenta la siguiente iteración.',
   },
   {
     name: 'Condición de convergencia',
     accent: 'text-cyan-300',
     border: 'border-cyan-500/20 bg-cyan-500/10',
-    formula: '| g′(x) | < 1   en un entorno de la raíz',
+    formulaNode: (
+      <MathEq size="text-lg">
+        <MathAbs>
+          <span className="math-fn">g′</span>
+          <span>(</span>
+          <span className="math-var">x</span>
+          <span>)</span>
+        </MathAbs>
+        <span className="math-op">&lt;</span>
+        <span className="math-num">1</span>
+        <span className="ml-3 font-sans text-xs text-slate-400">en un entorno de la raíz</span>
+      </MathEq>
+    ),
     note: 'Si la pendiente de g supera la unidad la sucesión se aleja del punto fijo y el método diverge: hay que replantear g(x).',
   },
 ];
+
+const STOP_CRITERIA_NODE = (
+  <MathEq size="text-lg">
+    <span className="math-var text-amber-300">ε</span>
+    <span className="math-sub">a</span>
+    <span className="math-op">=</span>
+    <MathAbs>
+      <MathFrac
+        num={
+          <>
+            <span className="math-var">x</span>
+            <span className="math-sub">k+1</span>
+            <span className="math-op">−</span>
+            <span className="math-var">x</span>
+            <span className="math-sub">k</span>
+          </>
+        }
+        den={
+          <>
+            <span className="math-var">x</span>
+            <span className="math-sub">k+1</span>
+          </>
+        }
+      />
+    </MathAbs>
+    <span className="math-op">×</span>
+    <span className="math-num">100 %</span>
+    <span className="math-op">≤</span>
+    <span className="math-num text-emerald-300">tolerancia</span>
+  </MathEq>
+);
 
 /**
  * Calculadora del método iterativo secuencial (punto fijo o sustitución
@@ -54,6 +110,7 @@ export default function SequentialIterativeCalculator() {
     setMaxIterations('50');
     setResult(null);
     setErrorMessage('');
+    setSelectedK(null);
   };
 
   const handleLoadExample = () => {
@@ -63,6 +120,7 @@ export default function SequentialIterativeCalculator() {
     setMaxIterations(EXAMPLE.maxIterations);
     setResult(null);
     setErrorMessage('');
+    setSelectedK(null);
   };
 
   const handleSolve = () => {
@@ -86,6 +144,7 @@ export default function SequentialIterativeCalculator() {
     try {
       setSelectedK(null);
       setResult({
+        gExpr,
         tolerance: tol,
         ...solveFixedPoint({ gExpr, x0: start, tol, maxIter: limit }),
       });
@@ -158,7 +217,7 @@ export default function SequentialIterativeCalculator() {
           formulas={FORMULAS}
           stopCriteria={{
             title: 'Criterio de parada',
-            formula: 'εₐ = | (x₍ₖ₊₁₎ − xₖ) / x₍ₖ₊₁₎ | × 100 % ≤ tolerancia',
+            formulaNode: STOP_CRITERIA_NODE,
             note: 'El proceso se detiene cuando el error relativo porcentual entre dos aproximaciones consecutivas cae por debajo de la tolerancia, al alcanzar el máximo de iteraciones o al detectarse divergencia.',
           }}
         />
@@ -170,6 +229,7 @@ export default function SequentialIterativeCalculator() {
             status={result.status}
             title="Raíz aproximada por punto fijo"
             message={result.message}
+            equationNode={<MathPreview expression={result.gExpr} prefix="x = g(x) =" />}
             rootLabel="x*"
             rootValue={fmt(result.root)}
             checkLabel={`Comprobación: g(x*) = ${fmt(result.check)}  ·  x* = ${fmt(result.root)}`}
@@ -192,7 +252,7 @@ export default function SequentialIterativeCalculator() {
             <div className="flex items-center justify-between gap-2 border-b border-white/5 bg-slate-900/50 px-4 py-2 text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5">
                 <MousePointerClick className="size-3.5 text-indigo-400" aria-hidden="true" />
-                Haz clic en cualquier iteración <strong className="text-slate-200">k</strong> para ver su reemplazo paso a paso.
+                Haz clic en cualquier iteración <strong className="text-slate-200">k</strong> para ver su reemplazo en formato matemático 2D.
               </span>
               {selectedK !== null ? (
                 <button
@@ -270,30 +330,65 @@ export default function SequentialIterativeCalculator() {
                         </button>
                       </div>
 
-                      <div className="grid gap-2 font-mono text-xs">
-                        <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                          <p className="font-sans text-[11px] font-semibold text-slate-400 uppercase">
-                            1. Evaluación en la función g(x)
+                      <div className="grid gap-2.5 text-slate-100">
+                        <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5">
+                          <p className="mb-2 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                            1. Evaluación en la función de iteración
                           </p>
-                          <p className="mt-1 text-slate-200">
-                            x<sub>{row.k + 1}</sub> = g(x<sub>{row.k}</sub>) = g(
-                            <span className="text-indigo-300">{fmt(row.xk)}</span>) ={' '}
-                            <span className="font-bold text-emerald-300">{fmt(row.gxk)}</span>
-                          </p>
+                          <div className="scrollbar-slim flex flex-wrap items-center justify-between gap-3 overflow-x-auto py-1">
+                            <MathPreview expression={result.gExpr} prefix={`g(x) =`} compact />
+                            <MathEq size="text-base">
+                              <span className="math-var text-indigo-300">x</span>
+                              <span className="math-sub">{row.k + 1}</span>
+                              <span className="math-op">=</span>
+                              <span className="math-fn">g</span>
+                              <span>(</span>
+                              <span className="math-num text-indigo-300">{fmt(row.xk)}</span>
+                              <span>)</span>
+                              <span className="math-op">=</span>
+                              <span className="math-num font-bold text-emerald-300">{fmt(row.gxk)}</span>
+                            </MathEq>
+                          </div>
                         </div>
 
-                        <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                          <p className="font-sans text-[11px] font-semibold text-slate-400 uppercase">
-                            2. Desplazamiento y Error Relativo Porcentual
+                        <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5">
+                          <p className="mb-2 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                            2. Desplazamiento y Error Relativo en Fracción 2D
                           </p>
-                          <p className="mt-1 text-slate-300">
-                            Δx = x<sub>{row.k + 1}</sub> − x<sub>{row.k}</sub> = {fmt(row.gxk)} − ({fmt(row.xk)}) ={' '}
-                            <span className="font-semibold text-slate-100">{fmt(row.delta)}</span>
-                          </p>
-                          <p className="mt-1 text-slate-300">
-                            εₐ = |({fmt(row.gxk)} − ({fmt(row.xk)})) / {fmt(row.gxk)}| × 100 ={' '}
-                            <span className="font-bold text-cyan-300">{fmtPercent(row.error)} %</span>
-                          </p>
+                          <div className="scrollbar-slim flex flex-wrap items-center justify-between gap-3 overflow-x-auto py-1">
+                            <MathEq size="text-sm" className="text-slate-300">
+                              <span>Δ</span>
+                              <span className="math-var">x</span>
+                              <span className="math-op">=</span>
+                              <span className="math-num">{fmt(row.gxk)}</span>
+                              <span className="math-op">−</span>
+                              <span className="math-num">({fmt(row.xk)})</span>
+                              <span className="math-op">=</span>
+                              <span className="math-num font-semibold text-slate-100">{fmt(row.delta)}</span>
+                            </MathEq>
+
+                            <MathEq size="text-base">
+                              <span className="math-var text-amber-300">ε</span>
+                              <span className="math-sub">a</span>
+                              <span className="math-op">=</span>
+                              <MathAbs>
+                                <MathFrac
+                                  num={
+                                    <>
+                                      <span className="math-num">{fmt(row.gxk)}</span>
+                                      <span className="math-op">−</span>
+                                      <span className="math-num">({fmt(row.xk)})</span>
+                                    </>
+                                  }
+                                  den={<span className="math-num">{fmt(row.gxk)}</span>}
+                                />
+                              </MathAbs>
+                              <span className="math-op">×</span>
+                              <span className="math-num">100</span>
+                              <span className="math-op">=</span>
+                              <span className="math-num font-bold text-cyan-300">{fmtPercent(row.error)} %</span>
+                            </MathEq>
+                          </div>
                         </div>
                       </div>
                     </>

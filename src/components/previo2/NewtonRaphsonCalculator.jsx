@@ -3,6 +3,8 @@ import { BookOpen, MousePointerClick, TableProperties, X, Zap } from 'lucide-rea
 import CalculatorLayout from './CalculatorLayout.jsx';
 import { ActionRow, ExpressionField, NumberField, StopCriteriaFields } from './FormControls.jsx';
 import { ConvergenceCard, ErrorBanner, MethodEmptyState } from './ResultCards.jsx';
+import MathPreview from './MathPreview.jsx';
+import { MathAbs, MathEq, MathFrac } from '../MathFormula2D.jsx';
 import { errorTone, fmt, fmtPercent, fmtResidual, parseField } from './format.js';
 import { solveNewtonRaphson } from '../../utils/nonlinearMethods.js';
 
@@ -22,17 +24,111 @@ const FORMULAS = [
     name: 'Fórmula de Newton-Raphson',
     accent: 'text-indigo-300',
     border: 'border-indigo-500/20 bg-indigo-500/10',
-    formula: 'x₍ₖ₊₁₎ = xₖ − f(xₖ) / f′(xₖ)',
+    formulaNode: (
+      <MathEq size="text-lg">
+        <span className="math-var">x</span>
+        <span className="math-sub">k+1</span>
+        <span className="math-op">=</span>
+        <span className="math-var">x</span>
+        <span className="math-sub">k</span>
+        <span className="math-op">−</span>
+        <MathFrac
+          num={
+            <>
+              <span className="math-fn">f</span>
+              <span>(</span>
+              <span className="math-var">x</span>
+              <span className="math-sub">k</span>
+              <span>)</span>
+            </>
+          }
+          den={
+            <>
+              <span className="math-fn">f′</span>
+              <span>(</span>
+              <span className="math-var">x</span>
+              <span className="math-sub">k</span>
+              <span>)</span>
+            </>
+          }
+        />
+      </MathEq>
+    ),
     note: 'Cada iteración reemplaza la curva por su recta tangente y toma el corte de esa tangente con el eje x como nueva aproximación.',
   },
   {
     name: 'Derivada numérica (diferencias centrales)',
     accent: 'text-cyan-300',
     border: 'border-cyan-500/20 bg-cyan-500/10',
-    formula: "f′(x) ≈ ( f(x + h) − f(x − h) ) / (2h) ,   h = 1×10⁻⁶",
+    formulaNode: (
+      <MathEq size="text-lg">
+        <span className="math-fn">f′</span>
+        <span>(</span>
+        <span className="math-var">x</span>
+        <span>)</span>
+        <span className="math-op">≈</span>
+        <MathFrac
+          num={
+            <>
+              <span className="math-fn">f</span>
+              <span>(</span>
+              <span className="math-var">x</span>
+              <span className="math-op">+</span>
+              <span className="math-var">h</span>
+              <span>)</span>
+              <span className="math-op">−</span>
+              <span className="math-fn">f</span>
+              <span>(</span>
+              <span className="math-var">x</span>
+              <span className="math-op">−</span>
+              <span className="math-var">h</span>
+              <span>)</span>
+            </>
+          }
+          den={
+            <>
+              <span className="math-num">2</span>
+              <span className="math-var">h</span>
+            </>
+          }
+        />
+        <span className="ml-3 font-mono text-xs text-slate-400">h = 10⁻⁶</span>
+      </MathEq>
+    ),
     note: 'Si no se escribe f′(x) de forma manual, la pendiente se aproxima con este esquema de segundo orden.',
   },
 ];
+
+const STOP_CRITERIA_NODE = (
+  <MathEq size="text-lg">
+    <span className="math-var text-amber-300">ε</span>
+    <span className="math-sub">a</span>
+    <span className="math-op">=</span>
+    <MathAbs>
+      <MathFrac
+        num={
+          <>
+            <span className="math-var">x</span>
+            <span className="math-sub">k+1</span>
+            <span className="math-op">−</span>
+            <span className="math-var">x</span>
+            <span className="math-sub">k</span>
+          </>
+        }
+        den={
+          <>
+            <span className="math-var">x</span>
+            <span className="math-sub">k+1</span>
+          </>
+        }
+      />
+    </MathAbs>
+    <span className="math-op">×</span>
+    <span className="math-num">100 %</span>
+    <span className="math-op">≤</span>
+    <span className="math-num text-emerald-300">tolerancia</span>
+  </MathEq>
+);
 
 /**
  * Calculadora del método de Newton-Raphson, con derivada analítica
@@ -59,6 +155,7 @@ export default function NewtonRaphsonCalculator() {
     setMaxIterations('50');
     setResult(null);
     setErrorMessage('');
+    setSelectedK(null);
   };
 
   const handleLoadExample = () => {
@@ -69,6 +166,7 @@ export default function NewtonRaphsonCalculator() {
     setMaxIterations(EXAMPLE.maxIterations);
     setResult(null);
     setErrorMessage('');
+    setSelectedK(null);
   };
 
   const handleSolve = () => {
@@ -97,6 +195,8 @@ export default function NewtonRaphsonCalculator() {
     try {
       setSelectedK(null);
       setResult({
+        fExpr,
+        dfExpr: useAutoDerivative ? '' : dfExpr,
         tolerance: tol,
         ...solveNewtonRaphson({ fExpr, dfExpr, useAutoDerivative, x0: start, tol, maxIter: limit }),
       });
@@ -216,7 +316,7 @@ export default function NewtonRaphsonCalculator() {
           formulas={FORMULAS}
           stopCriteria={{
             title: 'Criterio de parada',
-            formula: 'εₐ = | (x₍ₖ₊₁₎ − xₖ) / x₍ₖ₊₁₎ | × 100 % ≤ tolerancia',
+            formulaNode: STOP_CRITERIA_NODE,
             note: 'El método también se detiene si |f′(xₖ)| se vuelve prácticamente nulo (tangente horizontal) o si las aproximaciones divergen.',
           }}
         />
@@ -228,6 +328,12 @@ export default function NewtonRaphsonCalculator() {
             status={result.status}
             title="Raíz aproximada por Newton-Raphson"
             message={result.message}
+            equationNode={
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <MathPreview expression={result.fExpr} prefix="f(x) =" />
+                {result.dfExpr ? <MathPreview expression={result.dfExpr} prefix="f′(x) =" /> : null}
+              </div>
+            }
             rootLabel="x*"
             rootValue={fmt(result.root)}
             checkLabel={`Residual: f(x*) = ${fmtResidual(result.residual)}  ·  derivada ${result.derivativeMode}`}
@@ -250,7 +356,7 @@ export default function NewtonRaphsonCalculator() {
             <div className="flex items-center justify-between gap-2 border-b border-white/5 bg-slate-900/50 px-4 py-2 text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5">
                 <MousePointerClick className="size-3.5 text-cyan-400" aria-hidden="true" />
-                Haz clic en cualquier iteración <strong className="text-slate-200">k</strong> para ver su reemplazo paso a paso.
+                Haz clic en cualquier iteración <strong className="text-slate-200">k</strong> para ver su reemplazo en fracción 2D.
               </span>
               {selectedK !== null ? (
                 <button
@@ -330,37 +436,105 @@ export default function NewtonRaphsonCalculator() {
                         </button>
                       </div>
 
-                      <div className="grid gap-2 font-mono text-xs">
-                        <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                          <p className="font-sans text-[11px] font-semibold text-slate-400 uppercase">
-                            1. Evaluación de la función y su derivada ({result.derivativeMode}) en x<sub>{row.k}</sub> = {fmt(row.xk)}
+                      <div className="grid gap-2.5 text-slate-100">
+                        <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5">
+                          <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                            1. Evaluación de f(x) y derivada ({result.derivativeMode}) en x<sub>{row.k}</sub> = {fmt(row.xk)}
                           </p>
-                          <p className="mt-1 text-slate-200">
-                            f({fmt(row.xk)}) = <span className="text-indigo-300">{fmt(row.fxk)}</span>
-                            {'   ·   '}
-                            f′({fmt(row.xk)}) = <span className="text-cyan-300">{fmt(row.dfxk)}</span>
-                          </p>
+                          <div className="scrollbar-slim flex flex-wrap items-center gap-4 overflow-x-auto py-1">
+                            <MathEq size="text-base">
+                              <span className="math-fn">f</span>
+                              <span>(</span>
+                              <span className="math-num">{fmt(row.xk)}</span>
+                              <span>)</span>
+                              <span className="math-op">=</span>
+                              <span className="math-num font-bold text-indigo-300">{fmt(row.fxk)}</span>
+                            </MathEq>
+
+                            <MathEq size="text-base">
+                              <span className="math-fn">f′</span>
+                              <span>(</span>
+                              <span className="math-num">{fmt(row.xk)}</span>
+                              <span>)</span>
+                              <span className="math-op">=</span>
+                              <span className="math-num font-bold text-cyan-300">{fmt(row.dfxk)}</span>
+                            </MathEq>
+                          </div>
                         </div>
 
-                        <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                          <p className="font-sans text-[11px] font-semibold text-slate-400 uppercase">
-                            2. Sustitución en la fórmula de la tangente
+                        <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5">
+                          <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+                            2. Sustitución en la fórmula de la tangente (Fracción 2D)
                           </p>
-                          <p className="mt-1 text-slate-200">
-                            x<sub>{row.k + 1}</sub> = x<sub>{row.k}</sub> − f(x<sub>{row.k}</sub>) / f′(x<sub>{row.k}</sub>) ={' '}
-                            {fmt(row.xk)} − ({fmt(row.fxk)}) / ({fmt(row.dfxk)}) ={' '}
-                            <span className="font-bold text-emerald-300">{fmt(row.xnext)}</span>
-                          </p>
+                          <div className="scrollbar-slim flex flex-wrap items-center justify-between gap-3 overflow-x-auto py-1">
+                            <MathEq size="text-base">
+                              <span className="math-var text-cyan-300">x</span>
+                              <span className="math-sub">{row.k + 1}</span>
+                              <span className="math-op">=</span>
+                              <span className="math-var">x</span>
+                              <span className="math-sub">{row.k}</span>
+                              <span className="math-op">−</span>
+                              <MathFrac
+                                num={
+                                  <>
+                                    <span className="math-fn">f</span>
+                                    <span>(x</span>
+                                    <span className="math-sub">{row.k}</span>
+                                    <span>)</span>
+                                  </>
+                                }
+                                den={
+                                  <>
+                                    <span className="math-fn">f′</span>
+                                    <span>(x</span>
+                                    <span className="math-sub">{row.k}</span>
+                                    <span>)</span>
+                                  </>
+                                }
+                              />
+                              <span className="math-op">=</span>
+                              <span className="math-num">{fmt(row.xk)}</span>
+                              <span className="math-op">−</span>
+                              <MathFrac
+                                num={<span className="math-num text-indigo-300">{fmt(row.fxk)}</span>}
+                                den={<span className="math-num text-cyan-300">{fmt(row.dfxk)}</span>}
+                              />
+                            </MathEq>
+
+                            <MathEq size="text-lg">
+                              <span className="math-op">=</span>
+                              <span className="math-num font-bold text-emerald-300">{fmt(row.xnext)}</span>
+                            </MathEq>
+                          </div>
                         </div>
 
-                        <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
-                          <p className="font-sans text-[11px] font-semibold text-slate-400 uppercase">
+                        <div className="rounded-xl border border-white/10 bg-slate-950/70 p-3.5">
+                          <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
                             3. Error Relativo Porcentual
                           </p>
-                          <p className="mt-1 text-slate-300">
-                            εₐ = |({fmt(row.xnext)} − ({fmt(row.xk)})) / {fmt(row.xnext)}| × 100 ={' '}
-                            <span className="font-bold text-cyan-300">{fmtPercent(row.error)} %</span>
-                          </p>
+                          <div className="scrollbar-slim flex flex-wrap items-center justify-between gap-3 overflow-x-auto py-1">
+                            <MathEq size="text-base">
+                              <span className="math-var text-amber-300">ε</span>
+                              <span className="math-sub">a</span>
+                              <span className="math-op">=</span>
+                              <MathAbs>
+                                <MathFrac
+                                  num={
+                                    <>
+                                      <span className="math-num">{fmt(row.xnext)}</span>
+                                      <span className="math-op">−</span>
+                                      <span className="math-num">({fmt(row.xk)})</span>
+                                    </>
+                                  }
+                                  den={<span className="math-num">{fmt(row.xnext)}</span>}
+                                />
+                              </MathAbs>
+                              <span className="math-op">×</span>
+                              <span className="math-num">100</span>
+                            </MathEq>
+
+                            <span className="font-mono text-sm font-bold text-cyan-300">= {fmtPercent(row.error)} %</span>
+                          </div>
                         </div>
                       </div>
                     </>

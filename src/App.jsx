@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Lightbulb, Menu, X } from 'lucide-react';
 import Previo1View from './components/previo1/Previo1View.jsx';
 import Previo2View from './components/previo2/Previo2View.jsx';
+import PrevioFinalView from './components/previoFinal/PrevioFinalView.jsx';
 import GuidedTourModal from './components/GuidedTourModal.jsx';
 import ManualsView from './components/manuals/ManualsView.jsx';
 
@@ -13,7 +14,7 @@ const TEAM = [
 ];
 
 /**
- * Los dos previos de la asignatura. Cada entrada define su título
+ * Los tres previos de la asignatura. Cada entrada define su título
  * y la vista que se renderiza debajo.
  */
 const PREVIOS = [
@@ -33,11 +34,20 @@ const PREVIOS = [
     title: 'Ecuaciones No Lineales y Polinomios',
     subtitle: 'Iterativo Secuencial, Newton-Raphson y Método de Bairstow',
   },
+  {
+    id: 'previo-final',
+    tab: 'Previo Final',
+    tabCaption: 'Derivación e Integración',
+    menuCaption: 'Previo Final',
+    title: 'Diferenciación e Integración Numérica',
+    subtitle: 'Diferencias de 2, 3 y 5 puntos · Trapecio, Simpson, Romberg y Cuadratura Gaussiana',
+  },
 ];
 
 export default function App() {
   const [activePrevio, setActivePrevio] = useState(PREVIOS[0].id);
   const [previo2Method, setPrevio2Method] = useState('fixed-point');
+  const [previoFinalMethod, setPrevioFinalMethod] = useState('differentiation');
   const [isManualsOpen, setIsManualsOpen] = useState(false);
   const [isTourOpen, setIsTourOpen] = useState(false);
   const [isTeamMenuOpen, setIsTeamMenuOpen] = useState(false);
@@ -64,7 +74,12 @@ export default function App() {
   }, [isTeamMenuOpen]);
 
   const previo = PREVIOS.find((item) => item.id === activePrevio) ?? PREVIOS[0];
-  const activeTourKey = previo.id === 'previo-1' ? 'previo-1' : previo2Method;
+  const activeTourKey =
+    previo.id === 'previo-1'
+      ? 'previo-1'
+      : previo.id === 'previo-2'
+        ? previo2Method
+        : previoFinalMethod;
 
   const handleSelectPrevio = (previoId) => {
     setActivePrevio(previoId);
@@ -83,9 +98,12 @@ export default function App() {
   const handleLaunchCalculator = (target) => {
     if (target === 'previo-1') {
       setActivePrevio('previo-1');
-    } else {
+    } else if (['fixed-point', 'newton-raphson', 'bairstow'].includes(target)) {
       setActivePrevio('previo-2');
       setPrevio2Method(target);
+    } else {
+      setActivePrevio('previo-final');
+      setPrevioFinalMethod(target);
     }
     setIsManualsOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -111,10 +129,10 @@ export default function App() {
             </p>
           </div>
 
-          {/* Centro: Selector de Previo centrado */}
+          {/* Centro: Selector de Previo centrado (3 pestañas) */}
           <nav
             aria-label="Previo"
-            className="no-print mx-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 sm:w-72"
+            className="no-print mx-auto grid w-full max-w-md grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 sm:w-[27rem]"
           >
             {PREVIOS.map((item) => {
               const isActive = !isManualsOpen && item.id === previo.id;
@@ -125,7 +143,7 @@ export default function App() {
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleSelectPrevio(item.id)}
-                  className={`rounded-lg px-3 py-1.5 text-center transition-all active:scale-[0.98] ${
+                  className={`rounded-lg px-2.5 py-1.5 text-center transition-all active:scale-[0.98] ${
                     isActive
                       ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow shadow-indigo-500/20'
                       : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
@@ -228,8 +246,10 @@ export default function App() {
         />
       ) : previo.id === 'previo-1' ? (
         <Previo1View />
-      ) : (
+      ) : previo.id === 'previo-2' ? (
         <Previo2View activeMethod={previo2Method} onMethodChange={setPrevio2Method} />
+      ) : (
+        <PrevioFinalView activeMethod={previoFinalMethod} onMethodChange={setPrevioFinalMethod} />
       )}
 
       {/* ---------------- Recorrido Guiado Contextual (Bombillo) ---------------- */}
