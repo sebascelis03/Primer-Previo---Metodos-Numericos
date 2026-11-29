@@ -1,4 +1,4 @@
-import { Calculator, Eraser, FlaskConical, Play, Swords, Zap } from 'lucide-react';
+import { Calculator, Eraser, FlaskConical, Play } from 'lucide-react';
 
 const VARIABLES = ['x₁', 'x₂', 'x₃'];
 
@@ -21,6 +21,7 @@ export default function MatrixInput({
   initialGuess,
   tolerance,
   maxIterations,
+  primaryLabel = 'Calcular solución',
   onMatrixChange,
   onVectorChange,
   onInitialGuessChange,
@@ -183,40 +184,18 @@ export default function MatrixInput({
         </div>
       </div>
 
-      {/* ---------------- Acciones ---------------- */}
-      <div className="grid gap-2.5 sm:grid-cols-2" data-tour="p1-actions">
+      {/* ---------------- Acciones (mismo estilo limpio de Previo 2 y Previo Final) ---------------- */}
+      <div className="grid gap-2.5 sm:grid-cols-2">
         <button
           type="button"
           disabled={isBusy}
-          onClick={() => onSolve('jacobi')}
-          className="btn bg-gradient-to-r from-indigo-600 to-indigo-500 text-white
-                     hover:from-indigo-500 hover:to-indigo-400 hover:shadow-lg hover:shadow-indigo-500/25"
-        >
-          <Play className="size-4" aria-hidden="true" />
-          Resolver por Jacobi
-        </button>
-
-        <button
-          type="button"
-          disabled={isBusy}
-          onClick={() => onSolve('gauss-seidel')}
-          className="btn bg-gradient-to-r from-cyan-600 to-cyan-500 text-white
-                     hover:from-cyan-500 hover:to-cyan-400 hover:shadow-lg hover:shadow-cyan-500/25"
-        >
-          <Zap className="size-4" aria-hidden="true" />
-          Resolver por Gauss-Seidel
-        </button>
-
-        <button
-          type="button"
-          disabled={isBusy}
-          onClick={() => onSolve('duel')}
+          onClick={onSolve}
           className="btn bg-gradient-to-r from-indigo-600 to-cyan-600 text-white
-                     hover:from-indigo-500 hover:to-cyan-500 hover:shadow-lg hover:shadow-indigo-500/20
+                     hover:from-indigo-500 hover:to-cyan-500 hover:shadow-lg hover:shadow-indigo-500/25
                      sm:col-span-2"
         >
-          <Swords className="size-4" aria-hidden="true" />
-          Modo Duelo (Comparar)
+          <Play className="size-4" aria-hidden="true" />
+          {primaryLabel}
         </button>
 
         <button

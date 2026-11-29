@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, Play, Swords, Zap } from 'lucide-react';
 import MatrixInput from './MatrixInput.jsx';
 import DominanceCard from './DominanceCard.jsx';
 import ResultsTable from './ResultsTable.jsx';
@@ -13,6 +13,31 @@ import {
   solveJacobi,
   summarize,
 } from '../../utils/numericalMethods.js';
+
+/** Modos disponibles en el Primer Previo, presentados en barra superior de pestañas. */
+const MODES = [
+  {
+    id: 'jacobi',
+    label: 'Método de Jacobi',
+    caption: 'Desplazamientos simultáneos',
+    actionLabel: 'Resolver por Jacobi',
+    icon: Play,
+  },
+  {
+    id: 'gauss-seidel',
+    label: 'Método de Gauss-Seidel',
+    caption: 'Desplazamientos sucesivos',
+    actionLabel: 'Resolver por Gauss-Seidel',
+    icon: Zap,
+  },
+  {
+    id: 'duel',
+    label: 'Modo Duelo (Comparar)',
+    caption: 'Jacobi vs. Gauss-Seidel',
+    actionLabel: 'Ejecutar Modo Duelo',
+    icon: Swords,
+  },
+];
 
 /** Sistema de ejemplo: diagonal dominante, solución exacta (2, 4, 3). */
 const EXAMPLE = {
@@ -46,9 +71,11 @@ const areInputsValid = (matrix, vector, initialGuess) =>
 
 /**
  * Vista del Primer Previo: sistemas de ecuaciones lineales 3×3 resueltos por
- * Jacobi y Gauss-Seidel, con diagnóstico de dominancia diagonal y modo duelo.
+ * Jacobi, Gauss-Seidel o Modo Duelo, organizados con barra de pestañas superior
+ * igual que Previo 2 y Previo Final.
  */
 export default function Previo1View() {
+  const [activeMode, setActiveMode] = useState(MODES[0].id);
   const [matrix, setMatrix] = useState(EXAMPLE.matrix);
   const [vector, setVector] = useState(EXAMPLE.vector);
   const [initialGuess, setInitialGuess] = useState(['0', '0', '0']);
@@ -58,7 +85,7 @@ export default function Previo1View() {
   const [results, setResults] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  /** Diagnóstico de dominancia diagonal y sugerencia de reordenamiento, recalculados al editar la matriz. */
+  /** Diagnóstico de dominancia diagonal y sugerencia de reordenamiento. */
   const matrixNum = useMemo(
     () => (areInputsValid(matrix, vector, initialGuess) ? matrix.map((row) => row.map(toNumber)) : null),
     [matrix, vector, initialGuess]
@@ -112,7 +139,7 @@ export default function Previo1View() {
    * Ejecuta el método seleccionado ('jacobi', 'gauss-seidel' o 'duel')
    * validando previamente todos los datos de entrada.
    */
-  const handleSolve = (mode) => {
+  const handleSolve = (mode = activeMode) => {
     setErrorMessage('');
 
     if (!areInputsValid(matrix, vector, initialGuess)) {
@@ -156,89 +183,134 @@ export default function Previo1View() {
     }
   };
 
+  /** Cambia la pestaña activa; si ya había resultados, actualiza la vista al instante. */
+  const handleSelectMode = (nextMode) => {
+    setActiveMode(nextMode);
+    if (results) {
+      handleSolve(nextMode);
+    }
+  };
+
+  const currentMode = MODES.find((item) => item.id === activeMode) ?? MODES[0];
+
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-      {/* Panel de entrada. En escritorio queda fijo al hacer scroll; si el
-          panel no cabe en la ventana, se desplaza dentro de sí mismo para que
-          los botones de acción siempre sean alcanzables. */}
-      <div className="scrollbar-slim no-print lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:pr-1">
-        <MatrixInput
-          matrix={matrix}
-          vector={vector}
-          initialGuess={initialGuess}
-          tolerance={tolerance}
-          maxIterations={maxIterations}
-          onMatrixChange={handleMatrixChange}
-          onVectorChange={handleVectorChange}
-          onInitialGuessChange={handleInitialGuessChange}
-          onToleranceChange={setTolerance}
-          onMaxIterationsChange={setMaxIterations}
-          onSolve={handleSolve}
-          onReset={handleReset}
-          onLoadExample={handleLoadExample}
-          isBusy={false}
-        />
-      </div>
+    <div className="flex flex-col gap-6">
+      {/* ---------------- Pestañas de método (mismo diseño que Previo 2 y Previo Final) ---------------- */}
+      <nav
+        aria-label="Método del Previo 1"
+        data-tour="p1-actions"
+        className="no-print card grid grid-cols-1 gap-1.5 p-1.5 sm:grid-cols-3"
+      >
+        {MODES.map((mode) => {
+          const Icon = mode.icon;
+          const isActive = mode.id === currentMode.id;
 
-      {/* Panel de resultados */}
-      <div className="flex flex-col gap-5" data-tour="p1-results">
-        <DominanceCard
-          diagnosis={diagnosis}
-          matrixNum={matrixNum}
-          vectorNum={vectorNum}
-          suggestion={permutationSuggestion}
-          onApplyPermutation={handleApplyPermutation}
-        />
+          return (
+            <button
+              key={mode.id}
+              type="button"
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => handleSelectMode(mode.id)}
+              className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-all active:scale-[0.98] ${
+                isActive
+                  ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20'
+                  : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+              }`}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-bold">{mode.label}</span>
+                <span className={`block truncate text-[11px] ${isActive ? 'text-white/80' : 'text-slate-500'}`}>
+                  {mode.caption}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </nav>
 
-        {errorMessage ? (
-          <div className="animate-rise flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 backdrop-blur-xl">
-            <CircleAlert className="mt-0.5 size-5 shrink-0 text-rose-400" aria-hidden="true" />
-            <div>
-              <p className="text-sm font-bold text-rose-300">No fue posible resolver el sistema</p>
-              <p className="mt-0.5 text-sm text-rose-200/80">{errorMessage}</p>
+      {/* ---------------- Layout de dos columnas ---------------- */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <div className="scrollbar-slim no-print lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:pr-1">
+          <MatrixInput
+            matrix={matrix}
+            vector={vector}
+            initialGuess={initialGuess}
+            tolerance={tolerance}
+            maxIterations={maxIterations}
+            primaryLabel={currentMode.actionLabel}
+            onMatrixChange={handleMatrixChange}
+            onVectorChange={handleVectorChange}
+            onInitialGuessChange={handleInitialGuessChange}
+            onToleranceChange={setTolerance}
+            onMaxIterationsChange={setMaxIterations}
+            onSolve={() => handleSolve(activeMode)}
+            onReset={handleReset}
+            onLoadExample={handleLoadExample}
+            isBusy={false}
+          />
+        </div>
+
+        {/* Panel de resultados */}
+        <div className="flex flex-col gap-5" data-tour="p1-results">
+          <DominanceCard
+            diagnosis={diagnosis}
+            matrixNum={matrixNum}
+            vectorNum={vectorNum}
+            suggestion={permutationSuggestion}
+            onApplyPermutation={handleApplyPermutation}
+          />
+
+          {errorMessage ? (
+            <div className="animate-rise flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 backdrop-blur-xl">
+              <CircleAlert className="mt-0.5 size-5 shrink-0 text-rose-400" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-bold text-rose-300">No fue posible resolver el sistema</p>
+                <p className="mt-0.5 text-sm text-rose-200/80">{errorMessage}</p>
+              </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        {!results && !errorMessage ? <EmptyState /> : null}
+          {!results && !errorMessage ? <EmptyState /> : null}
 
-        {results?.mode === 'duel' ? (
-          <DuelCard
-            jacobi={results.jacobi}
-            gaussSeidel={results.gaussSeidel}
-            tolerance={results.tolerance}
-          />
-        ) : null}
+          {results?.mode === 'duel' ? (
+            <DuelCard
+              jacobi={results.jacobi}
+              gaussSeidel={results.gaussSeidel}
+              tolerance={results.tolerance}
+            />
+          ) : null}
 
-        {results?.jacobi ? (
-          <ResultsTable
-            title="Método de Jacobi"
-            subtitle="Desplazamientos simultáneos"
-            accent="indigo"
-            isGaussSeidel={false}
-            matrixNum={matrixNum}
-            vectorNum={vectorNum}
-            history={results.jacobi.history}
-            summary={results.jacobi.summary}
-            residualVector={results.jacobi.residualVector}
-            tolerance={results.tolerance}
-          />
-        ) : null}
+          {results?.jacobi ? (
+            <ResultsTable
+              title="Método de Jacobi"
+              subtitle="Desplazamientos simultáneos"
+              accent="indigo"
+              isGaussSeidel={false}
+              matrixNum={matrixNum}
+              vectorNum={vectorNum}
+              history={results.jacobi.history}
+              summary={results.jacobi.summary}
+              residualVector={results.jacobi.residualVector}
+              tolerance={results.tolerance}
+            />
+          ) : null}
 
-        {results?.gaussSeidel ? (
-          <ResultsTable
-            title="Método de Gauss-Seidel"
-            subtitle="Desplazamientos sucesivos"
-            accent="cyan"
-            isGaussSeidel={true}
-            matrixNum={matrixNum}
-            vectorNum={vectorNum}
-            history={results.gaussSeidel.history}
-            summary={results.gaussSeidel.summary}
-            residualVector={results.gaussSeidel.residualVector}
-            tolerance={results.tolerance}
-          />
-        ) : null}
+          {results?.gaussSeidel ? (
+            <ResultsTable
+              title="Método de Gauss-Seidel"
+              subtitle="Desplazamientos sucesivos"
+              accent="cyan"
+              isGaussSeidel={true}
+              matrixNum={matrixNum}
+              vectorNum={vectorNum}
+              history={results.gaussSeidel.history}
+              summary={results.gaussSeidel.summary}
+              residualVector={results.gaussSeidel.residualVector}
+              tolerance={results.tolerance}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );

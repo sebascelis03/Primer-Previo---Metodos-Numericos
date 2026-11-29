@@ -1,4 +1,4 @@
 # Tarea Activa
 
-- **Recién completado:** `PLAN_14_SINCRONIZACION_MANUALES.md` — Manual de Usuario y Manual Técnico 100 % sincronizados con Previo 1, Previo 2, Previo Final y notación 2D.
-- **Próximo paso:** En espera de nuevas instrucciones del usuario.
+- **Recién completado:** `PLAN_15_UNIFICACION_PESTANAS_PREVIO1.md` — Barra superior de pestañas en `Previo 1` unificada con `Previo 2` y `Previo Final`.
+- **Próximo paso:** En espera de validación visual del usuario.
