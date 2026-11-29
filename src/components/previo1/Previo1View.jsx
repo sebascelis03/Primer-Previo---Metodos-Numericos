@@ -74,8 +74,10 @@ const areInputsValid = (matrix, vector, initialGuess) =>
  * Jacobi, Gauss-Seidel o Modo Duelo, organizados con barra de pestañas superior
  * igual que Previo 2 y Previo Final.
  */
-export default function Previo1View() {
-  const [activeMode, setActiveMode] = useState(MODES[0].id);
+export default function Previo1View({ activeMode: controlledMode, onModeChange } = {}) {
+  const [internalMode, setInternalMode] = useState(MODES[0].id);
+  const activeMode = controlledMode ?? internalMode;
+  const setActiveMode = onModeChange ?? setInternalMode;
   const [matrix, setMatrix] = useState(EXAMPLE.matrix);
   const [vector, setVector] = useState(EXAMPLE.vector);
   const [initialGuess, setInitialGuess] = useState(['0', '0', '0']);

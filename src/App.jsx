@@ -5,6 +5,7 @@ import Previo2View from './components/previo2/Previo2View.jsx';
 import PrevioFinalView from './components/previoFinal/PrevioFinalView.jsx';
 import GuidedTourModal from './components/GuidedTourModal.jsx';
 import ManualsView from './components/manuals/ManualsView.jsx';
+import TopicSearch from './components/TopicSearch.jsx';
 
 /** Integrantes del equipo, mostrados en el menú del encabezado. */
 const TEAM = [
@@ -46,8 +47,10 @@ const PREVIOS = [
 
 export default function App() {
   const [activePrevio, setActivePrevio] = useState(PREVIOS[0].id);
+  const [previo1Mode, setPrevio1Mode] = useState('jacobi');
   const [previo2Method, setPrevio2Method] = useState('fixed-point');
   const [previoFinalMethod, setPrevioFinalMethod] = useState('differentiation');
+  const [activeManual, setActiveManual] = useState('user-manual');
   const [isManualsOpen, setIsManualsOpen] = useState(false);
   const [isTourOpen, setIsTourOpen] = useState(false);
   const [isTeamMenuOpen, setIsTeamMenuOpen] = useState(false);
@@ -92,6 +95,28 @@ export default function App() {
       if (next) setIsTourOpen(false);
       return next;
     });
+  };
+
+  /** Navega directamente al tema, método o manual seleccionado desde el buscador rápido. */
+  const handleSelectTopic = (target) => {
+    setIsTourOpen(false);
+    if (target.type === 'previo-1') {
+      setActivePrevio('previo-1');
+      if (target.mode) setPrevio1Mode(target.mode);
+      setIsManualsOpen(false);
+    } else if (target.type === 'previo-2') {
+      setActivePrevio('previo-2');
+      if (target.method) setPrevio2Method(target.method);
+      setIsManualsOpen(false);
+    } else if (target.type === 'previo-final') {
+      setActivePrevio('previo-final');
+      if (target.method) setPrevioFinalMethod(target.method);
+      setIsManualsOpen(false);
+    } else if (target.type === 'manual') {
+      if (target.manualId) setActiveManual(target.manualId);
+      setIsManualsOpen(true);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   /** Permite saltar desde cualquier sección del Manual de Usuario directo a la calculadora explicada. */
@@ -158,8 +183,10 @@ export default function App() {
             })}
           </nav>
 
-          {/* Derecha: Botón Libro (Manuales) + Botón Bombillo (Guía paso a paso) + Menú Hamburguesa */}
+          {/* Derecha: Buscador rápido + Botón Libro (Manuales) + Botón Bombillo (Guía paso a paso) + Menú */}
           <div className="no-print flex items-center justify-end gap-2 lg:justify-self-end">
+            <TopicSearch onSelectTopic={handleSelectTopic} />
+
             <button
               type="button"
               onClick={handleToggleManuals}
@@ -243,9 +270,11 @@ export default function App() {
         <ManualsView
           onBack={() => setIsManualsOpen(false)}
           onLaunchCalculator={handleLaunchCalculator}
+          activeManual={activeManual}
+          onManualChange={setActiveManual}
         />
       ) : previo.id === 'previo-1' ? (
-        <Previo1View />
+        <Previo1View activeMode={previo1Mode} onModeChange={setPrevio1Mode} />
       ) : previo.id === 'previo-2' ? (
         <Previo2View activeMethod={previo2Method} onMethodChange={setPrevio2Method} />
       ) : (

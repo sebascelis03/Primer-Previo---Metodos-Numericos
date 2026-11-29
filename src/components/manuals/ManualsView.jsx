@@ -33,12 +33,22 @@ const MANUALS = [
  * @param {() => void} props.onBack regresa a la vista de calculadoras
  * @param {(target:'previo-1'|'fixed-point'|'newton-raphson'|'bairstow') => void} [props.onLaunchCalculator]
  */
-export default function ManualsView({ onBack, onLaunchCalculator }) {
-  const [activeManual, setActiveManual] = useState(MANUALS[0].id);
+export default function ManualsView({
+  onBack,
+  onLaunchCalculator,
+  activeManual: controlledManual,
+  onManualChange,
+}) {
+  const [internalManual, setInternalManual] = useState(MANUALS[0].id);
+  const activeManual = controlledManual ?? internalManual;
+  const setActiveManual = onManualChange ?? setInternalManual;
   const [activeSectionId, setActiveSectionId] = useState(MANUALS[0].sections[0].id);
 
   const active = MANUALS.find((item) => item.id === activeManual) ?? MANUALS[0];
   const ActiveContent = active.Content;
+  const resolvedSectionId = active.sections.some((sec) => sec.id === activeSectionId)
+    ? activeSectionId
+    : active.sections[0].id;
 
   const handleSelectManual = (manualId) => {
     const target = MANUALS.find((item) => item.id === manualId) ?? MANUALS[0];
@@ -110,7 +120,7 @@ export default function ManualsView({ onBack, onLaunchCalculator }) {
           </p>
           <ul className="space-y-1">
             {active.sections.map((section) => {
-              const isCurrent = activeSectionId === section.id;
+              const isCurrent = resolvedSectionId === section.id;
               return (
                 <li key={section.id}>
                   <button
