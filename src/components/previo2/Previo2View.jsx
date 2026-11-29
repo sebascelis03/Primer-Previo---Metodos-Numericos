@@ -61,7 +61,7 @@ export default function Previo2View({ activeMethod: controlledMethod, onMethodCh
               onClick={() => setActiveMethod(method.id)}
               className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-all active:scale-[0.98] ${
                 isActive
-                  ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20'
+                  ? 'bg-gradient-to-r from-blue-600/90 to-cyan-600/90 text-white shadow-lg shadow-sky-500/20'
                   : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
               }`}
             >

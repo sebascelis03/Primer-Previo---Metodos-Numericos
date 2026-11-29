@@ -215,7 +215,7 @@ export default function Previo1View({ activeMode: controlledMode, onModeChange }
               onClick={() => handleSelectMode(mode.id)}
               className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-all active:scale-[0.98] ${
                 isActive
-                  ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20'
+                  ? 'bg-gradient-to-r from-violet-600/90 to-indigo-600/90 text-white shadow-lg shadow-violet-500/20'
                   : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
               }`}
             >

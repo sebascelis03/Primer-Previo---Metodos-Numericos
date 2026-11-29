@@ -22,6 +22,26 @@ import {
 const RECENT_STORAGE_KEY = 'mn_recent_topics_v1';
 const MAX_RECENT = 4;
 
+/** Paleta sutil compartida por sección (Violeta · Azul · Esmeralda · Ámbar). */
+const GROUP_STYLES = {
+  'previo-1': {
+    tile: 'bg-violet-500/15 text-violet-300 border-violet-400/25',
+    category: 'text-violet-300/90',
+  },
+  'previo-2': {
+    tile: 'bg-sky-500/15 text-sky-300 border-sky-400/25',
+    category: 'text-sky-300/90',
+  },
+  'previo-final': {
+    tile: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
+    category: 'text-emerald-300/90',
+  },
+  manual: {
+    tile: 'bg-amber-500/15 text-amber-300 border-amber-400/25',
+    category: 'text-amber-300/85',
+  },
+};
+
 /**
  * Catálogo completo de temas, calculadoras y manuales disponibles en el sistema.
  * Cada entrada define su destino exacto de navegación y palabras clave de búsqueda.
@@ -33,7 +53,6 @@ const TOPIC_CATALOG = [
     category: 'Previo 1',
     subtitle: 'Sistemas lineales 3×3 · Desplazamientos simultáneos',
     icon: Play,
-    tileClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
     target: { type: 'previo-1', mode: 'jacobi' },
     keywords: 'jacobi previo 1 sistemas lineales 3x3 matriz iterativo simultaneo dominancia diagonal',
   },
@@ -43,7 +62,6 @@ const TOPIC_CATALOG = [
     category: 'Previo 1',
     subtitle: 'Sistemas lineales 3×3 · Desplazamientos sucesivos',
     icon: Zap,
-    tileClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/30',
     target: { type: 'previo-1', mode: 'gauss-seidel' },
     keywords: 'gauss seidel previo 1 sistemas lineales 3x3 matriz iterativo sucesivo',
   },
@@ -53,7 +71,6 @@ const TOPIC_CATALOG = [
     category: 'Previo 1',
     subtitle: 'Comparativa lado a lado de convergencia',
     icon: Swords,
-    tileClass: 'bg-violet-500/20 text-violet-300 border-violet-400/30',
     target: { type: 'previo-1', mode: 'duel' },
     keywords: 'modo duelo comparar previo 1 jacobi gauss seidel velocidad iteraciones',
   },
@@ -63,7 +80,6 @@ const TOPIC_CATALOG = [
     category: 'Previo 2',
     subtitle: 'Raíces no lineales · Iteración x = g(x)',
     icon: RefreshCw,
-    tileClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
     target: { type: 'previo-2', method: 'fixed-point' },
     keywords: 'iterativo secuencial punto fijo g(x) previo 2 raices ecuaciones no lineales',
   },
@@ -73,7 +89,6 @@ const TOPIC_CATALOG = [
     category: 'Previo 2',
     subtitle: 'Raíces no lineales · Recta tangente f(x) / f\'(x)',
     icon: TrendingUp,
-    tileClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/30',
     target: { type: 'previo-2', method: 'newton-raphson' },
     keywords: 'newton raphson derivada tangente previo 2 raices ecuaciones no lineales cuadratica',
   },
@@ -83,7 +98,6 @@ const TOPIC_CATALOG = [
     category: 'Previo 2',
     subtitle: 'Polinomios · Raíces reales y complejas',
     icon: Sparkles,
-    tileClass: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/30',
     target: { type: 'previo-2', method: 'bairstow' },
     keywords: 'bairstow polinomios raices reales complejas division sintetica previo 2 cuadratico',
   },
@@ -93,7 +107,6 @@ const TOPIC_CATALOG = [
     category: 'Previo Final',
     subtitle: 'Derivadas · Progresiva, Regresiva, 3 puntos y 5 puntos',
     icon: Activity,
-    tileClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
     target: { type: 'previo-final', method: 'differentiation' },
     keywords: 'diferenciacion numerica derivada derivacion progresiva regresiva 2 puntos 3 puntos 5 puntos diferencias finitas h previo final',
   },
@@ -103,7 +116,6 @@ const TOPIC_CATALOG = [
     category: 'Previo Final',
     subtitle: 'Integración Numérica · Simple (n = 1) y Compuesto',
     icon: AreaChart,
-    tileClass: 'bg-sky-500/20 text-sky-300 border-sky-400/30',
     target: { type: 'previo-final', method: 'trapezoidal' },
     keywords: 'trapecio regla del trapecio simple compuesto integral integracion numerica previo final',
   },
@@ -113,7 +125,6 @@ const TOPIC_CATALOG = [
     category: 'Previo Final',
     subtitle: 'Integración Numérica · Parábolas y cúbicas',
     icon: Sigma,
-    tileClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/30',
     target: { type: 'previo-final', method: 'simpson' },
     keywords: 'simpson 1/3 3/8 parabola cubica integral integracion numerica previo final',
   },
@@ -123,7 +134,6 @@ const TOPIC_CATALOG = [
     category: 'Previo Final',
     subtitle: 'Integración Numérica · Extrapolación de Richardson',
     icon: Layers,
-    tileClass: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/30',
     target: { type: 'previo-final', method: 'romberg' },
     keywords: 'romberg extrapolacion richardson tabla triangular integral integracion numerica previo final',
   },
@@ -133,7 +143,6 @@ const TOPIC_CATALOG = [
     category: 'Previo Final',
     subtitle: 'Integración Numérica · Gauss-Legendre (2 a 5 puntos)',
     icon: Crosshair,
-    tileClass: 'bg-teal-500/20 text-teal-300 border-teal-400/30',
     target: { type: 'previo-final', method: 'gauss' },
     keywords: 'cuadratura gaussiana gauss legendre nodos pesos 2 3 4 5 puntos integral integracion numerica previo final',
   },
@@ -143,7 +152,6 @@ const TOPIC_CATALOG = [
     category: 'Documentación',
     subtitle: 'Guía paso a paso, catálogo de funciones 2D y ejemplos',
     icon: BookOpen,
-    tileClass: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
     target: { type: 'manual', manualId: 'user-manual' },
     keywords: 'manual usuario ayuda guia paso a paso funciones sintaxis ejemplos errores',
   },
@@ -153,7 +161,6 @@ const TOPIC_CATALOG = [
     category: 'Documentación',
     subtitle: 'Arquitectura, parser AST, complejidad Big-O y algoritmos',
     icon: Cpu,
-    tileClass: 'bg-slate-500/25 text-slate-200 border-slate-400/30',
     target: { type: 'manual', manualId: 'technical-manual' },
     keywords: 'manual tecnico arquitectura parser ast big o complejidad algoritmos codigo',
   },
@@ -372,6 +379,7 @@ export default function TopicSearch({ onSelectTopic }) {
   const renderTopicRow = (topic, flatIndex) => {
     const Icon = topic.icon;
     const isHighlighted = flatIndex === highlightedIndex;
+    const style = GROUP_STYLES[topic.target.type] ?? GROUP_STYLES.manual;
 
     return (
       <button
@@ -387,7 +395,7 @@ export default function TopicSearch({ onSelectTopic }) {
         }`}
       >
         <span
-          className={`grid size-10 shrink-0 place-items-center rounded-lg border transition ${topic.tileClass}`}
+          className={`grid size-10 shrink-0 place-items-center rounded-lg border transition ${style.tile}`}
           aria-hidden="true"
         >
           <Icon className="size-4" />
@@ -396,7 +404,7 @@ export default function TopicSearch({ onSelectTopic }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-slate-100">{topic.title}</span>
           <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-400">
-            <span className="font-medium text-slate-300">{topic.category}</span>
+            <span className={`font-medium ${style.category}`}>{topic.category}</span>
             <span aria-hidden="true">·</span>
             <span className="truncate">{topic.subtitle}</span>
           </span>
@@ -404,7 +412,7 @@ export default function TopicSearch({ onSelectTopic }) {
 
         <span
           className={`shrink-0 text-[10px] font-medium transition ${
-            isHighlighted ? 'text-cyan-300 opacity-100' : 'text-slate-500 opacity-0 group-hover:opacity-100'
+            isHighlighted ? `${style.category} opacity-100` : 'text-slate-500 opacity-0 group-hover:opacity-100'
           }`}
         >
           Ir ↵

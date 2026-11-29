@@ -83,7 +83,7 @@ export default function PrevioFinalView({ activeMethod: controlledMethod, onMeth
           onClick={() => setActiveMethod('differentiation')}
           className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left transition-all active:scale-[0.98] ${
             isDifferentiation
-              ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20'
+              ? 'bg-gradient-to-r from-emerald-600/90 to-teal-600/90 text-white shadow-lg shadow-emerald-500/20'
               : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
           }`}
         >
@@ -102,7 +102,7 @@ export default function PrevioFinalView({ activeMethod: controlledMethod, onMeth
           onClick={() => setActiveMethod(lastIntegrationMethod)}
           className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left transition-all active:scale-[0.98] ${
             !isDifferentiation
-              ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20'
+              ? 'bg-gradient-to-r from-emerald-600/90 to-teal-600/90 text-white shadow-lg shadow-emerald-500/20'
               : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
           }`}
         >
@@ -134,14 +134,14 @@ export default function PrevioFinalView({ activeMethod: controlledMethod, onMeth
                 onClick={() => setActiveMethod(method.id)}
                 className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all active:scale-[0.98] ${
                   isActive
-                    ? 'border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 shadow-sm'
+                    ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200 shadow-sm'
                     : 'border border-transparent text-slate-400 hover:bg-white/5 hover:text-slate-200'
                 }`}
               >
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-bold">{method.label}</span>
-                  <span className={`block truncate text-[10px] ${isActive ? 'text-cyan-200/75' : 'text-slate-500'}`}>
+                  <span className={`block truncate text-[10px] ${isActive ? 'text-emerald-200/75' : 'text-slate-500'}`}>
                     {method.caption}
                   </span>
                 </span>

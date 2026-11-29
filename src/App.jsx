@@ -26,6 +26,9 @@ const PREVIOS = [
     menuCaption: 'Primer Previo',
     title: 'Métodos Iterativos 3×3',
     subtitle: 'Sistemas de ecuaciones lineales por Jacobi y Gauss-Seidel',
+    pillClass: 'from-violet-600/90 to-indigo-600/90 shadow-violet-500/20',
+    glowTop: 'rgb(139 92 246 / 0.13)',
+    glowBottom: 'rgb(99 102 241 / 0.10)',
   },
   {
     id: 'previo-2',
@@ -34,6 +37,9 @@ const PREVIOS = [
     menuCaption: 'Segundo Previo',
     title: 'Ecuaciones No Lineales y Polinomios',
     subtitle: 'Iterativo Secuencial, Newton-Raphson y Método de Bairstow',
+    pillClass: 'from-blue-600/90 to-cyan-600/90 shadow-sky-500/20',
+    glowTop: 'rgb(59 130 246 / 0.13)',
+    glowBottom: 'rgb(6 182 212 / 0.10)',
   },
   {
     id: 'previo-final',
@@ -42,11 +48,15 @@ const PREVIOS = [
     menuCaption: 'Previo Final',
     title: 'Diferenciación e Integración Numérica',
     subtitle: 'Diferencias de 2, 3 y 5 puntos · Trapecio, Simpson, Romberg y Cuadratura Gaussiana',
+    pillClass: 'from-emerald-600/90 to-teal-600/90 shadow-emerald-500/20',
+    glowTop: 'rgb(16 185 129 / 0.13)',
+    glowBottom: 'rgb(20 184 166 / 0.10)',
   },
 ];
 
 export default function App() {
   const [activePrevio, setActivePrevio] = useState(PREVIOS[0].id);
+  const [slideDirection, setSlideDirection] = useState('none');
   const [previo1Mode, setPrevio1Mode] = useState('jacobi');
   const [previo2Method, setPrevio2Method] = useState('fixed-point');
   const [previoFinalMethod, setPrevioFinalMethod] = useState('differentiation');
@@ -76,7 +86,11 @@ export default function App() {
     };
   }, [isTeamMenuOpen]);
 
-  const previo = PREVIOS.find((item) => item.id === activePrevio) ?? PREVIOS[0];
+  const activeIndex = Math.max(
+    0,
+    PREVIOS.findIndex((item) => item.id === activePrevio)
+  );
+  const previo = PREVIOS[activeIndex] ?? PREVIOS[0];
   const activeTourKey =
     previo.id === 'previo-1'
       ? 'previo-1'
@@ -84,8 +98,19 @@ export default function App() {
         ? previo2Method
         : previoFinalMethod;
 
+  /** Cambia de Previo calculando la dirección del deslizamiento (izquierda o derecha). */
+  const navigateToPrevio = (nextPrevioId) => {
+    const nextIndex = PREVIOS.findIndex((item) => item.id === nextPrevioId);
+    if (nextIndex !== -1 && nextIndex !== activeIndex) {
+      setSlideDirection(nextIndex > activeIndex ? 'forward' : 'backward');
+    } else {
+      setSlideDirection('none');
+    }
+    setActivePrevio(nextPrevioId);
+  };
+
   const handleSelectPrevio = (previoId) => {
-    setActivePrevio(previoId);
+    navigateToPrevio(previoId);
     setIsManualsOpen(false);
   };
 
@@ -102,15 +127,15 @@ export default function App() {
     setIsTourOpen(false);
     setIsTeamMenuOpen(false);
     if (target.type === 'previo-1') {
-      setActivePrevio('previo-1');
+      navigateToPrevio('previo-1');
       if (target.mode) setPrevio1Mode(target.mode);
       setIsManualsOpen(false);
     } else if (target.type === 'previo-2') {
-      setActivePrevio('previo-2');
+      navigateToPrevio('previo-2');
       if (target.method) setPrevio2Method(target.method);
       setIsManualsOpen(false);
     } else if (target.type === 'previo-final') {
-      setActivePrevio('previo-final');
+      navigateToPrevio('previo-final');
       if (target.method) setPrevioFinalMethod(target.method);
       setIsManualsOpen(false);
     } else if (target.type === 'manual') {
@@ -123,20 +148,46 @@ export default function App() {
   /** Permite saltar desde cualquier sección del Manual de Usuario directo a la calculadora explicada. */
   const handleLaunchCalculator = (target) => {
     if (target === 'previo-1') {
-      setActivePrevio('previo-1');
+      navigateToPrevio('previo-1');
     } else if (['fixed-point', 'newton-raphson', 'bairstow'].includes(target)) {
-      setActivePrevio('previo-2');
+      navigateToPrevio('previo-2');
       setPrevio2Method(target);
     } else {
-      setActivePrevio('previo-final');
+      navigateToPrevio('previo-final');
       setPrevioFinalMethod(target);
     }
     setIsManualsOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const viewSlideClass =
+    slideDirection === 'forward'
+      ? 'animate-slide-right'
+      : slideDirection === 'backward'
+        ? 'animate-slide-left'
+        : 'animate-fade';
+
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+    <>
+      {/* Halo ambiental muy sutil que acompaña el color del Previo activo sin opacar el contenido */}
+      <div className="no-print pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        {PREVIOS.map((item) => {
+          const isCurrent = !isManualsOpen && item.id === previo.id;
+          return (
+            <div
+              key={item.id}
+              style={{
+                backgroundImage: `radial-gradient(52rem 34rem at 6% -6%, ${item.glowTop}, transparent 62%), radial-gradient(44rem 30rem at 98% 106%, ${item.glowBottom}, transparent 58%)`,
+              }}
+              className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+                isCurrent ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          );
+        })}
+      </div>
+
+      <div className="mx-auto min-h-dvh w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
       {/* ---------------- Encabezado limpio con Previos centrados ---------------- */}
       <header className="relative z-30 mb-6 border-b border-white/10 pb-4">
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
@@ -155,11 +206,22 @@ export default function App() {
             </p>
           </div>
 
-          {/* Centro: Selector de Previo centrado (3 pestañas) */}
+          {/* Centro: Selector de Previo centrado con píldora deslizante y color por sección */}
           <nav
             aria-label="Previo"
-            className="no-print mx-auto grid w-full max-w-md grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 sm:w-[27rem]"
+            className="no-print relative mx-auto grid w-full max-w-md grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 sm:w-[27rem]"
           >
+            <span
+              aria-hidden="true"
+              style={{
+                width: 'calc((100% - 1rem) / 3)',
+                transform: `translateX(calc(${activeIndex * 100}% + ${activeIndex * 0.25}rem))`,
+              }}
+              className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-lg bg-gradient-to-r shadow transition-all duration-300 ease-out ${
+                isManualsOpen ? 'opacity-0' : `opacity-100 ${previo.pillClass}`
+              }`}
+            />
+
             {PREVIOS.map((item) => {
               const isActive = !isManualsOpen && item.id === previo.id;
 
@@ -169,14 +231,16 @@ export default function App() {
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleSelectPrevio(item.id)}
-                  className={`rounded-lg px-2.5 py-1.5 text-center transition-all active:scale-[0.98] ${
-                    isActive
-                      ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow shadow-indigo-500/20'
-                      : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                  className={`relative z-10 rounded-lg px-2.5 py-1.5 text-center transition-colors duration-200 active:scale-[0.98] ${
+                    isActive ? 'text-white' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
                   }`}
                 >
                   <span className="block text-xs font-bold leading-tight">{item.tab}</span>
-                  <span className={`block truncate text-[10px] ${isActive ? 'text-white/80' : 'text-slate-500'}`}>
+                  <span
+                    className={`block truncate text-[10px] transition-colors ${
+                      isActive ? 'text-white/85' : 'text-slate-500'
+                    }`}
+                  >
                     {item.tabCaption}
                   </span>
                 </button>
@@ -274,12 +338,16 @@ export default function App() {
           activeManual={activeManual}
           onManualChange={setActiveManual}
         />
-      ) : previo.id === 'previo-1' ? (
-        <Previo1View activeMode={previo1Mode} onModeChange={setPrevio1Mode} />
-      ) : previo.id === 'previo-2' ? (
-        <Previo2View activeMethod={previo2Method} onMethodChange={setPrevio2Method} />
       ) : (
-        <PrevioFinalView activeMethod={previoFinalMethod} onMethodChange={setPrevioFinalMethod} />
+        <div key={previo.id} className={viewSlideClass}>
+          {previo.id === 'previo-1' ? (
+            <Previo1View activeMode={previo1Mode} onModeChange={setPrevio1Mode} />
+          ) : previo.id === 'previo-2' ? (
+            <Previo2View activeMethod={previo2Method} onMethodChange={setPrevio2Method} />
+          ) : (
+            <PrevioFinalView activeMethod={previoFinalMethod} onMethodChange={setPrevioFinalMethod} />
+          )}
+        </div>
       )}
 
       {/* ---------------- Recorrido Guiado Contextual (Bombillo) ---------------- */}
@@ -292,5 +360,6 @@ export default function App() {
         </p>
       </footer>
     </div>
+    </>
   );
 }
