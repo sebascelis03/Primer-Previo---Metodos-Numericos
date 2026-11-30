@@ -510,11 +510,28 @@
   overflow-x: clip;
 }
 
+/* Garantiza que ninguna tabla o fórmula interna ensanche las columnas de un grid en celular/tablet. */
+.mobile-shell .grid > * {
+  min-width: 0;
+}
+
 .mobile-shell button,
 .mobile-shell a,
 .mobile-shell input,
 .mobile-shell select {
   touch-action: manipulation;
+}
+
+/* En celulares angostos, compacta corchetes y celdas de matriz para que [A | b] quepa completo. */
+@media (max-width: 639px) {
+  .mobile-shell .matrix-bracket {
+    padding-inline: 0.5rem;
+  }
+
+  .mobile-shell .matrix-cell {
+    height: 2.75rem;
+    padding-inline: 0.25rem;
+  }
 }
 
 /* Las barras grandes de pestañas de escritorio se ocultan en móvil porque la

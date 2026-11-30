@@ -139,33 +139,42 @@ export default function ResultsTable({
 
       {/* Métricas rápidas */}
       <div className="grid grid-cols-3 divide-x divide-white/10 border-b border-white/10 bg-white/5">
-        <div className="px-3 py-2.5 text-center">
-          <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">Iteraciones</p>
-          <p className="font-mono text-lg font-bold text-slate-100 tabular">{summary.iterations}</p>
+        <div className="min-w-0 px-2 py-2.5 text-center sm:px-3">
+          <p className="truncate text-[10px] font-semibold tracking-wide text-slate-400 uppercase sm:text-[11px]">
+            Iteraciones
+          </p>
+          <p className="font-mono text-base font-bold text-slate-100 tabular sm:text-lg">{summary.iterations}</p>
         </div>
-        <div className="px-3 py-2.5 text-center">
-          <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">Error final</p>
-          <p className="font-mono text-lg font-bold text-slate-100 tabular">
+        <div className="min-w-0 px-2 py-2.5 text-center sm:px-3">
+          <p className="truncate text-[10px] font-semibold tracking-wide text-slate-400 uppercase sm:text-[11px]">
+            Error final
+          </p>
+          <p className="truncate font-mono text-sm font-bold text-slate-100 tabular sm:text-lg">
             {Number.isFinite(summary.finalError) ? `${summary.finalError}%` : '∞'}
           </p>
         </div>
-        <div className="px-3 py-2.5 text-center">
-          <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">Tolerancia</p>
-          <p className="font-mono text-lg font-bold text-slate-100 tabular">{tolerance}%</p>
+        <div className="min-w-0 px-2 py-2.5 text-center sm:px-3">
+          <p className="truncate text-[10px] font-semibold tracking-wide text-slate-400 uppercase sm:text-[11px]">
+            Tolerancia
+          </p>
+          <p className="truncate font-mono text-sm font-bold text-slate-100 tabular sm:text-lg">{tolerance}%</p>
         </div>
       </div>
 
       {/* Guía para el estudiante */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/5 bg-slate-900/50 px-4 py-2 text-xs text-slate-400">
-        <span className="inline-flex items-center gap-1.5">
-          <MousePointerClick className="size-3.5 text-indigo-400" aria-hidden="true" />
-          Haz clic en cualquier iteración <strong className="text-slate-200">k ≥ 1</strong> para ver su reemplazo en fracción 2D.
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-slate-900/50 px-3.5 py-2 text-xs text-slate-400 sm:px-4">
+        <span className="flex items-start gap-1.5 leading-snug">
+          <MousePointerClick className="mt-0.5 size-3.5 shrink-0 text-indigo-400" aria-hidden="true" />
+          <span>
+            Haz clic en cualquier iteración <strong className="whitespace-nowrap text-slate-200">k ≥ 1</strong> para ver
+            su reemplazo en fracción 2D.
+          </span>
         </span>
         {selectedK !== null ? (
           <button
             type="button"
             onClick={() => setSelectedK(null)}
-            className="text-[11px] font-semibold text-indigo-300 hover:text-indigo-200"
+            className="shrink-0 text-[11px] font-semibold text-indigo-300 hover:text-indigo-200"
           >
             Cerrar paso a paso
           </button>
@@ -339,9 +348,12 @@ export default function ResultsTable({
           <span className="text-xs font-semibold tracking-wide text-slate-400 uppercase">Solución aproximada</span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {summary.solution.map((value, i) => (
-            <div key={`sol-${i}`} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-center">
+            <div
+              key={`sol-${i}`}
+              className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 sm:block sm:px-3 sm:text-center"
+            >
               <p className="font-mono text-xs text-slate-400">x{['₁', '₂', '₃'][i]}</p>
               <p className={`font-mono text-base font-bold tabular ${tone.solution}`}>{fmt(value)}</p>
             </div>
@@ -349,7 +361,7 @@ export default function ResultsTable({
         </div>
 
         {residualVector ? (
-          <p className="mt-3 font-mono text-xs text-slate-500">
+          <p className="mt-3 break-words font-mono text-xs text-slate-500">
             Residual r = b − A·x → [{residualVector.map((value) => fmt(value)).join(', ')}]
           </p>
         ) : null}

@@ -134,27 +134,23 @@ export default function MobileScrollFab({ containerRef, section, viewKey }) {
       onClick={isDown ? scrollToAnswer : scrollToTop}
       aria-label={isDown ? 'Bajar directo a la respuesta' : 'Subir a la calculadora'}
       title={isDown ? 'Bajar a la respuesta' : 'Subir a los datos'}
-      style={{ bottom: 'calc(1.15rem + env(safe-area-inset-bottom))' }}
-      className={`no-print animate-fade fixed right-4 z-40 flex h-11 items-center gap-1.5 rounded-full border px-3.5 shadow-xl backdrop-blur-xl transition active:scale-95 ${section.fabAccentClass}`}
+      style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+      className={`no-print animate-fade fixed right-3.5 z-40 grid size-12 place-items-center rounded-full border shadow-xl backdrop-blur-xl transition active:scale-95 ${section.fabAccentClass}`}
     >
       {isDown ? (
         <>
-          <span className="relative flex size-2.5">
+          <span className="absolute -top-0.5 -right-0.5 flex size-3">
             {hasUnreadBadge ? (
               <span
                 className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${section.fabDotClass}`}
               />
             ) : null}
-            <span className={`relative inline-flex size-2.5 rounded-full ${section.fabDotClass}`} />
+            <span className={`relative inline-flex size-3 rounded-full ring-2 ring-slate-950 ${section.fabDotClass}`} />
           </span>
-          <span className="text-xs font-bold">Respuesta</span>
-          <ChevronDown className="size-4" aria-hidden="true" />
+          <ChevronDown className="size-5" aria-hidden="true" />
         </>
       ) : (
-        <>
-          <ChevronUp className="size-4" aria-hidden="true" />
-          <span className="text-xs font-bold">Subir</span>
-        </>
+        <ChevronUp className="size-5" aria-hidden="true" />
       )}
     </button>
   );

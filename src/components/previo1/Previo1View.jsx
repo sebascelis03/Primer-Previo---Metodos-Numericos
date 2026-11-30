@@ -233,7 +233,7 @@ export default function Previo1View({ activeMode: controlledMode, onModeChange }
 
       {/* ---------------- Layout de dos columnas ---------------- */}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-        <div className="scrollbar-slim no-print lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:pr-1">
+        <div className="scrollbar-slim no-print min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:pr-1">
           <MatrixInput
             matrix={matrix}
             vector={vector}
@@ -254,7 +254,7 @@ export default function Previo1View({ activeMode: controlledMode, onModeChange }
         </div>
 
         {/* Panel de resultados */}
-        <div className="flex flex-col gap-5" data-tour="p1-results">
+        <div className="flex min-w-0 flex-col gap-5" data-tour="p1-results">
           <DominanceCard
             diagnosis={diagnosis}
             matrixNum={matrixNum}

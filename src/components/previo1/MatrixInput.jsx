@@ -54,11 +54,11 @@ export default function MatrixInput({
           <span className="font-mono text-xs text-slate-500">A · x = b</span>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-slate-900/40 p-3 sm:p-4">
-          <div className="flex items-stretch gap-2 sm:gap-3">
+        <div className="rounded-2xl border border-white/10 bg-slate-900/40 p-2.5 sm:p-4">
+          <div className="flex items-stretch gap-1.5 sm:gap-3">
             {/* Bloque de la matriz A, entre corchetes */}
             <div className="min-w-0 flex-1">
-              <div className="mb-2 grid grid-cols-3 gap-2 px-3.5">
+              <div className="mb-2 grid grid-cols-3 gap-1.5 px-2 sm:gap-2 sm:px-3.5">
                 {VARIABLES.map((label) => (
                   <span key={label} className="text-center text-xs font-semibold text-slate-400">
                     {label}
@@ -67,7 +67,7 @@ export default function MatrixInput({
               </div>
 
               <div className="matrix-bracket">
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                   {matrix.map((row, i) =>
                     row.map((cell, j) => (
                       <input
@@ -90,11 +90,11 @@ export default function MatrixInput({
             </div>
 
             {/* Bloque del vector b, con sus propios corchetes */}
-            <div className="w-20 shrink-0 sm:w-24">
-              <div className="mb-2 px-3.5 text-center text-xs font-semibold text-slate-400">b</div>
+            <div className="w-16 shrink-0 sm:w-24">
+              <div className="mb-2 px-2 text-center text-xs font-semibold text-slate-400 sm:px-3.5">b</div>
 
               <div className="matrix-bracket">
-                <div className="grid gap-2">
+                <div className="grid gap-1.5 sm:gap-2">
                   {vector.map((value, i) => (
                     <input
                       key={`b-${i}`}

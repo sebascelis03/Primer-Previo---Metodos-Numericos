@@ -150,9 +150,9 @@ export default function MobileNavDrawer({
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="animate-fade fixed inset-0 z-50 flex bg-slate-950/70 backdrop-blur-sm"
+      className="animate-fade fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-sm"
     >
-      <aside className="animate-slide-left flex h-full w-[min(21.5rem,88vw)] flex-col border-r border-white/12 bg-slate-900/98 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl shadow-slate-950">
+      <aside className="animate-slide-right flex h-full w-[min(21.5rem,88vw)] flex-col border-l border-white/12 bg-slate-900/98 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl shadow-slate-950">
         {/* Cabecera del Drawer */}
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
           <div>
