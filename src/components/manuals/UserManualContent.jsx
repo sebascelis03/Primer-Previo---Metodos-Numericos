@@ -6,15 +6,17 @@ import {
   BookOpen,
   Calculator,
   CheckCircle2,
-  Dna,
   FlaskConical,
   FunctionSquare,
   Keyboard,
   Lightbulb,
   MousePointerClick,
   RefreshCw,
+  Search,
+  Smartphone,
+  Sparkles,
   Swords,
-  Zap,
+  TrendingUp,
 } from 'lucide-react';
 import MathPreview from '../previo2/MathPreview.jsx';
 
@@ -75,33 +77,47 @@ export default function UserManualContent({ onLaunchCalculator }) {
           número mediante fórmulas despejadas y sustituciones paso a paso.
         </p>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-white/10 bg-slate-900/50 p-4">
-            <p className="text-xs font-bold text-indigo-300">Selector Central (Previo 1 · Previo 2 · Previo Final)</p>
+            <p className="text-xs font-bold text-violet-300">Selector Deslizante por Color</p>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-              Ubicado en el centro del encabezado superior. Permite alternar con un clic entre{' '}
-              <strong className="text-slate-200">Previo 1</strong> (Sistemas lineales 3×3),{' '}
-              <strong className="text-slate-200">Previo 2</strong> (Ecuaciones no lineales y polinomios) y{' '}
-              <strong className="text-slate-200">Previo Final</strong> (Diferenciación e Integración Numérica).
+              En escritorio, el selector central identifica cada corte con su propio acento sutil:{' '}
+              <strong className="text-violet-300">Violeta</strong> (Previo 1),{' '}
+              <strong className="text-sky-300">Azul</strong> (Previo 2) y{' '}
+              <strong className="text-emerald-300">Esmeralda</strong> (Previo Final).
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-sky-400/20 bg-sky-400/[0.04] p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-sky-300">
+              <Search className="size-3.5" aria-hidden="true" />
+              Buscador Rápido (Ctrl + K)
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+              Muestra de inmediato tus temas recientes y el catálogo completo. Al escribir filtra sin tildes ni
+              guiones, ordena por relevancia y salta directo a cualquier calculadora o manual.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.04] p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+              <Smartphone className="size-3.5" aria-hidden="true" />
+              Versión Móvil y Tablet
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+              En pantallas &lt; 1024px activa un menú hamburguesa lateral con acordeones (Previos, Manuales y
+              Autores), teclado Photomath plegable automático y un botón flotante circular (<strong className="text-slate-200">↓ / ↑</strong>) para ir rápido a la respuesta.
             </p>
           </div>
 
           <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.04] p-4">
             <p className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
               <Lightbulb className="size-3.5" aria-hidden="true" />
-              Botón de Bombillo (Recorrido Guiado)
+              Guía Paso a Paso y PWA Offline
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-              Al pulsarlo, lanza una guía interactiva paso a paso adaptada exactamente a la calculadora que tengas
-              abierta, iluminando cada sección con una ventana flotante no invasiva.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.04] p-4">
-            <p className="text-xs font-bold text-cyan-300">100 % Local y Sin Conexión (PWA)</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-              Todos los cálculos se ejecutan directamente en tu computador. Puedes instalar la aplicación desde el
-              navegador y usarla sin conexión a internet.
+              El botón de bombillo explica cada calculadora en contexto. Además, la aplicación es instalable (PWA) y
+              funciona 100 % sin conexión en PC, celular o tablet.
             </p>
           </div>
         </div>
@@ -201,8 +217,12 @@ export default function UserManualContent({ onLaunchCalculator }) {
         <div className="mt-4 rounded-2xl border border-indigo-500/20 bg-indigo-500/[0.05] p-4">
           <h3 className="flex items-center gap-2 text-sm font-bold text-slate-100">
             <Swords className="size-4 text-cyan-400" aria-hidden="true" />
-            Paso 3: Jacobi vs. Gauss-Seidel y Modo Duelo
+            Paso 3: Pestañas de Método (Jacobi · Gauss-Seidel · Modo Duelo)
           </h3>
+          <p className="mt-1.5 text-xs text-slate-400">
+            Elige el modo en la barra superior de 3 pestañas (o desde el menú hamburguesa en móvil) y pulsa el botón
+            principal dinámico para calcular:
+          </p>
           <div className="mt-2.5 grid gap-3 text-xs leading-relaxed text-slate-300 sm:grid-cols-3">
             <div>
               <p className="font-bold text-indigo-300">Resolver por Jacobi</p>
@@ -384,8 +404,8 @@ export default function UserManualContent({ onLaunchCalculator }) {
       {/* ---------------- 5. Previo 2: Las 3 Calculadoras ---------------- */}
       <section id="um-previo2" className="card p-6 sm:p-7">
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-purple-500/25 bg-purple-500/10 text-purple-300">
-            <Dna className="size-5" aria-hidden="true" />
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-sky-500/25 bg-sky-500/10 text-sky-300">
+            <Sparkles className="size-5" aria-hidden="true" />
           </span>
           <div>
             <p className="text-[11px] font-semibold tracking-wider text-purple-300 uppercase">Sección 5</p>
@@ -436,7 +456,7 @@ export default function UserManualContent({ onLaunchCalculator }) {
           <div className="flex flex-col justify-between rounded-2xl border border-cyan-500/20 bg-cyan-500/[0.04] p-4">
             <div>
               <div className="mb-2 flex items-center gap-2 text-cyan-300">
-                <Zap className="size-4" aria-hidden="true" />
+                <TrendingUp className="size-4" aria-hidden="true" />
                 <h3 className="text-sm font-bold">2. Método de Newton-Raphson</h3>
               </div>
               <p className="text-xs leading-relaxed text-slate-300">
@@ -471,7 +491,7 @@ export default function UserManualContent({ onLaunchCalculator }) {
           <div className="flex flex-col justify-between rounded-2xl border border-purple-500/20 bg-purple-500/[0.04] p-4">
             <div>
               <div className="mb-2 flex items-center gap-2 text-purple-300">
-                <Dna className="size-4" aria-hidden="true" />
+                <Sparkles className="size-4" aria-hidden="true" />
                 <h3 className="text-sm font-bold">3. Método de Bairstow</h3>
               </div>
               <p className="text-xs leading-relaxed text-slate-300">

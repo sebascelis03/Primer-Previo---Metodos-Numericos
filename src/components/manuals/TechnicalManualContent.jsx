@@ -35,10 +35,10 @@ export default function TechnicalManualContent() {
         <p className="text-sm leading-relaxed text-slate-300">
           El sistema está diseñado bajo una arquitectura <strong className="text-white">100 % cliente (Zero-Network Runtime PWA)</strong>{' '}
           con separación estricta entre los <strong className="text-cyan-300">motores matemáticos puros</strong>{' '}
-          (<span className="font-mono">src/utils/</span>) y la <strong className="text-indigo-300">capa de interfaz React</strong>{' '}
-          (<span className="font-mono">src/components/</span>). No utiliza ninguna librería matemática externa: tanto el
-          analizador sintáctico (parser AST) como los cinco algoritmos numéricos fueron implementados desde cero en
-          JavaScript ES Modules.
+          (<span className="font-mono">src/utils/</span>), la <strong className="text-indigo-300">interfaz de escritorio</strong>{' '}
+          (<span className="font-mono">src/components/</span>) y el <strong className="text-emerald-300">apartado exclusivo para celulares y tablets</strong>{' '}
+          (<span className="font-mono">src/mobile/</span>). No utiliza librerías matemáticas externas: tanto el parser AST
+          como los 10 métodos numéricos de los tres cortes fueron implementados desde cero en JavaScript ES Modules.
         </p>
 
         <div className="mt-5 overflow-x-auto rounded-2xl border border-white/10">
@@ -91,6 +91,23 @@ export default function TechnicalManualContent() {
                   se aplica solo en la capa de salida para evitar propagación de error de redondeo intermedio.
                 </td>
               </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-semibold text-indigo-300">Interfaz Dual</td>
+                <td className="px-4 py-2.5 font-mono">useViewportMode + MobileShellContext</td>
+                <td className="px-4 py-2.5">
+                  A partir de <span className="font-mono">matchMedia(&apos;(min-width: 1024px)&apos;)</span> aísla el
+                  escritorio del apartado táctil móvil/tablet (<span className="font-mono">src/mobile/</span>) con menú
+                  hamburguesa desplegable y botón flotante inteligente.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-semibold text-indigo-300">Hosting / CDN</td>
+                <td className="px-4 py-2.5 font-mono">Firebase Hosting (HTTPS)</td>
+                <td className="px-4 py-2.5">
+                  Despliegue estático directo desde <span className="font-mono">dist/</span> con soporte SPA y
+                  certificado HTTPS para instalación PWA en móviles y PC.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -113,10 +130,20 @@ export default function TechnicalManualContent() {
         <div className="grid gap-4 lg:grid-cols-2">
           <pre className="scrollbar-slim overflow-x-auto rounded-2xl border border-white/10 bg-slate-950/80 p-4 font-mono text-xs leading-relaxed text-slate-300">
 {`src/
-├── App.jsx                        # Shell, Header, Router de vistas y Tour
+├── App.jsx                        # Router de vistas, tema por Previo y switch Dual UI
 ├── main.jsx                       # Punto de montaje React 19
-├── index.css                      # Sistema visual y tipografía matemática 2D
+├── index.css                      # Sistema visual, transiciones y tipografía 2D
+├── hooks/
+│   └── useViewportMode.js         # Detector desktop / tablet / mobile + MobileShellContext
+├── mobile/                        # Apartado exclusivo para celulares y tablets (< 1024px)
+│   ├── MobileAppShell.jsx         # Contenedor táctil principal
+│   ├── MobileHeader.jsx           # Barra superior fija (Título · Lupa · Bombillo · ☰)
+│   ├── MobileNavDrawer.jsx        # Menú hamburguesa desplegable (Previos · Manuales · Autores)
+│   ├── MobileManualsView.jsx      # Manuales con selector pegajoso de capítulos
+│   ├── MobileScrollFab.jsx        # Botón flotante circular estilo WhatsApp (↓ / ↑)
+│   └── mobileCatalog.js           # Catálogo jerárquico móvil (5 opciones en Previo Final)
 ├── components/
+│   ├── TopicSearch.jsx            # Buscador rápido estilo Spotify (Ctrl+K + ranking)
 │   ├── GuidedTourModal.jsx        # Motor de recorrido guiado contextual
 │   ├── MathFormula2D.jsx          # Bloques 2D (MathFrac, MathAbs, MathIntegral)
 │   ├── manuals/                   # Documentación integrada en la app
@@ -135,7 +162,7 @@ export default function TechnicalManualContent() {
 │   │   ├── SequentialIterativeCalculator.jsx
 │   │   ├── NewtonRaphsonCalculator.jsx
 │   │   ├── BairstowCalculator.jsx
-│   │   ├── FormControls.jsx       # Editor interactivo Photomath
+│   │   ├── FormControls.jsx       # Editor interactivo Photomath (teclado auto-plegable en móvil)
 │   │   ├── MathPreview.jsx        # Renderizador AST -> Notación 2D
 │   │   ├── MathKeypad.jsx         # Teclado split (Plantillas + Numpad)
 │   │   ├── mathEditing.js         # Transformaciones puras de cursor
@@ -654,7 +681,10 @@ npm run dev
 npm run build
 
 # 4. Previsualizar build de producción localmente
-npm run preview`}
+npm run preview
+
+# 5. Publicar en Firebase Hosting (https://cal-metodosnumericos.web.app)
+firebase deploy --only hosting`}
             </pre>
           </div>
         </div>
