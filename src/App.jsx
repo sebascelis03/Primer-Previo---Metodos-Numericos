@@ -6,6 +6,8 @@ import PrevioFinalView from './components/previoFinal/PrevioFinalView.jsx';
 import GuidedTourModal from './components/GuidedTourModal.jsx';
 import ManualsView from './components/manuals/ManualsView.jsx';
 import TopicSearch from './components/TopicSearch.jsx';
+import { useViewportMode } from './hooks/useViewportMode.js';
+import MobileAppShell from './mobile/MobileAppShell.jsx';
 
 /** Integrantes del equipo, mostrados en el menú del encabezado. */
 const TEAM = [
@@ -55,6 +57,7 @@ const PREVIOS = [
 ];
 
 export default function App() {
+  const { isDesktop } = useViewportMode();
   const [activePrevio, setActivePrevio] = useState(PREVIOS[0].id);
   const [slideDirection, setSlideDirection] = useState('none');
   const [previo1Mode, setPrevio1Mode] = useState('jacobi');
@@ -187,6 +190,29 @@ export default function App() {
         })}
       </div>
 
+      {!isDesktop ? (
+        <MobileAppShell
+          team={TEAM}
+          previo={previo}
+          viewSlideClass={viewSlideClass}
+          activePrevio={activePrevio}
+          previo1Mode={previo1Mode}
+          setPrevio1Mode={setPrevio1Mode}
+          previo2Method={previo2Method}
+          setPrevio2Method={setPrevio2Method}
+          previoFinalMethod={previoFinalMethod}
+          setPrevioFinalMethod={setPrevioFinalMethod}
+          isManualsOpen={isManualsOpen}
+          setIsManualsOpen={setIsManualsOpen}
+          activeManual={activeManual}
+          setActiveManual={setActiveManual}
+          isTourOpen={isTourOpen}
+          setIsTourOpen={setIsTourOpen}
+          activeTourKey={activeTourKey}
+          onSelectTopic={handleSelectTopic}
+          onLaunchCalculator={handleLaunchCalculator}
+        />
+      ) : (
       <div className="mx-auto min-h-dvh w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
       {/* ---------------- Encabezado limpio con Previos centrados ---------------- */}
       <header className="relative z-30 mb-6 border-b border-white/10 pb-4">
@@ -360,6 +386,7 @@ export default function App() {
         </p>
       </footer>
     </div>
+      )}
     </>
   );
 }

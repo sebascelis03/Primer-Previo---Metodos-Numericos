@@ -8,7 +8,7 @@ import { MathAbs, MathEq, MathFrac } from '../MathFormula2D.jsx';
  */
 export default function EmptyState() {
   return (
-    <section className="card animate-fade p-6 sm:p-8">
+    <section data-empty-state="true" className="card animate-fade p-6 sm:p-8">
       <div className="mb-6 flex flex-col items-center text-center">
         <span className="mb-3 grid size-14 place-items-center rounded-2xl border border-white/10 bg-white/5 text-slate-400">
           <MousePointerClick className="size-7" aria-hidden="true" />

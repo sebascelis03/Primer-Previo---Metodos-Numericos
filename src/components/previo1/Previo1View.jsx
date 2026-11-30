@@ -264,7 +264,10 @@ export default function Previo1View({ activeMode: controlledMode, onModeChange }
           />
 
           {errorMessage ? (
-            <div className="animate-rise flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 backdrop-blur-xl">
+            <div
+              data-answer-anchor="true"
+              className="animate-rise flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 backdrop-blur-xl"
+            >
               <CircleAlert className="mt-0.5 size-5 shrink-0 text-rose-400" aria-hidden="true" />
               <div>
                 <p className="text-sm font-bold text-rose-300">No fue posible resolver el sistema</p>
@@ -274,6 +277,8 @@ export default function Previo1View({ activeMode: controlledMode, onModeChange }
           ) : null}
 
           {!results && !errorMessage ? <EmptyState /> : null}
+
+          {results ? <div data-answer-anchor="true" className="hidden" aria-hidden="true" /> : null}
 
           {results?.mode === 'duel' ? (
             <DuelCard

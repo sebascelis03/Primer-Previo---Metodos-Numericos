@@ -503,6 +503,38 @@
   }
 }
 
+/* ------------------------------------------------------------------------- */
+/* Apartado exclusivo para Celulares y Tablets (< 1024px · .mobile-shell)    */
+/* ------------------------------------------------------------------------- */
+.mobile-shell {
+  overflow-x: clip;
+}
+
+.mobile-shell button,
+.mobile-shell a,
+.mobile-shell input,
+.mobile-shell select {
+  touch-action: manipulation;
+}
+
+/* Las barras grandes de pestañas de escritorio se ocultan en móvil porque la
+   navegación vive en el Menú Hamburguesa, la píldora compacta y el buscador. */
+.mobile-shell nav[aria-label='Método del Previo 1'],
+.mobile-shell nav[aria-label='Método numérico'],
+.mobile-shell nav[aria-label='Tema del Previo Final'],
+.mobile-shell nav[aria-label='Método de Integración Numérica'] {
+  display: none;
+}
+
+/* Evita el auto-zoom forzado de iOS Safari / Android al tocar campos de texto en celular. */
+@media (max-width: 767px) {
+  .mobile-shell input[type='text'],
+  .mobile-shell input[type='number'],
+  .mobile-shell select {
+    font-size: 16px;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

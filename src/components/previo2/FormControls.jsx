@@ -5,6 +5,7 @@ import { parseField } from './format.js';
 import MathPreview from './MathPreview.jsx';
 import MathKeypad from './MathKeypad.jsx';
 import { nextSlotPosition } from './mathEditing.js';
+import { useIsMobileShell } from '../../hooks/useViewportMode.js';
 
 /**
  * Clasifica la expresión para la retroalimentación en vivo:
@@ -57,10 +58,11 @@ export function ExpressionField({
   hint = SYNTAX_HELP,
   keypadDefaultOpen = true,
 }) {
+  const isMobileShell = useIsMobileShell();
   const inputRef = useRef(null);
   const selectionRef = useRef({ start: String(value ?? '').length, end: String(value ?? '').length });
   const [caretPos, setCaretPos] = useState(String(value ?? '').length);
-  const [isKeypadOpen, setIsKeypadOpen] = useState(keypadDefaultOpen);
+  const [isKeypadOpen, setIsKeypadOpen] = useState(() => (isMobileShell ? false : keypadDefaultOpen));
 
   const text = String(value ?? '');
   const trimmed = text.trim();
@@ -164,12 +166,20 @@ export function ExpressionField({
         </div>
 
         {/* Display Matemático 2D (Protagonista principal tipo Photomath) */}
-        <div className="px-4 py-3 text-slate-100">
+        <div
+          onClick={() => {
+            if (isMobileShell && !isKeypadOpen) setIsKeypadOpen(true);
+          }}
+          className="px-4 py-3 text-slate-100"
+        >
           <MathPreview
             expression={text}
             prefix={prefix}
             caretPosition={caretPos}
-            onSelectPosition={(pos) => placeCaret(pos, pos)}
+            onSelectPosition={(pos) => {
+              if (isMobileShell && !isKeypadOpen) setIsKeypadOpen(true);
+              placeCaret(pos, pos);
+            }}
           />
         </div>
 
@@ -313,6 +323,7 @@ export function ActionRow({ primaryLabel, onSolve, onLoadExample, onReset }) {
     <div className="grid gap-2.5 sm:grid-cols-2">
       <button
         type="button"
+        data-solve-trigger="true"
         onClick={onSolve}
         className="btn bg-gradient-to-r from-indigo-600 to-cyan-600 text-white
                    hover:from-indigo-500 hover:to-cyan-500 hover:shadow-lg hover:shadow-indigo-500/25

@@ -188,6 +188,7 @@ export default function MatrixInput({
       <div className="grid gap-2.5 sm:grid-cols-2">
         <button
           type="button"
+          data-solve-trigger="true"
           disabled={isBusy}
           onClick={onSolve}
           className="btn bg-gradient-to-r from-indigo-600 to-cyan-600 text-white
